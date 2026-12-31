@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>เว็บโฮโลแกรม</title><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Kanit:wght@400;700&display=swap" rel="stylesheet">
+<title>Nullibux</title><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Kanit:wght@400;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; padding: 20px; font-family:'Kanti' sans-serif; color: white; text-align: center;
@@ -57,14 +57,23 @@
     to { opacity: 1; transform: none; }
   }
   h1 { width: fit-content; margin: 0 0 30px 0; font-size: 30px; text-align: left; letter-spacing: 1px; }
+ .logo {
+  display: block;
+  width: 140px;
+  max-width: 65%;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto 30px 0;
+  filter: drop-shadow(0 0 px rgba(255,180,40,0.25));
+}
 </style>
 </head>
 <body>
-  <h1 class="holo">Nullibux</h1>
+<img src="./logo.png" alt="Nullibux" class="logo">
   <div class="frame">
     <div class="card">
-            <p style="font-family: 'Kanit', sans-serif; font-size: 22px;">ยินดีต้อนรับสู่เว็บของฉัน</p>
-      <button class="holo" onclick="location.href='page2.html'">เริ่มเลย</button>
+            <p style="font-family: 'Kanit', sans-serif; font-size: 30px;">ระบบเติม Robux อัตโนมัติ </p>
+      <button class="holo" onclick="location.href='page2.html'">Wait</button>
     </div>
     
     <!--กรอบข้างหลังกล่องคนหาชื่อ-->
@@ -152,3 +161,24 @@
 <script>
   document.documentElement.style.setProperty('--h', window.innerHeight + 'px');
 </script>
+<style>
+  .discord { max-width: 600px; margin: 50px auto 0; padding: 10px; border-radius: 24px;
+    background: linear-gradient(135deg, #5865f2, #404eed); border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: 0 0 24px rgba(88,101,242,0.5); animation: popup 0.8s ease-out 0.2s both; }
+  .discord h2 { margin: 0 0 8px; }
+  .discord a { display: block; margin-top: 16px; padding: 14px; border-radius: 16px;
+    background: rgba(255,255,255,0.2); color: white; text-decoration: none; }
+  .discord { position: relative; overflow: hidden;
+    background: linear-gradient(135deg, rgba(255,255,255,0.4), transparent 35%, transparent 75%, rgba(255,255,255,0.25)), #5865f2; }
+  .discord::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+    pointer-events: none; transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.20), transparent);
+    animation: sweep 4s ease-in-out infinite; }
+  @keyframes sweep { 0% { left: -60%; } 60%, 100% { left: 130%; } }
+</style>
+<div class="discord">
+  <img src="https://cdn.simpleicons.org/discord/ffffff" alt="Discord" style="width: 64px; height: 64px;">
+  <h2>เข้าร่วม Discord ร้าน</h2>
+  <p>อัปเดตข่าวสารและติดต่อทีมงาน</p>
+  <a href="https://discord.gg/DtAnnwBk7">เข้าเซิร์ฟเวอร์เลย →</a>
+</div>
