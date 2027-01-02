@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; min-height: 100vh; color: #fff; overflow-x: hidden;
+  display: flex; align-items: center; justify-content: center;
+  font-family: Prompt, sans-serif; background: #2b2937;
+}
+/* ===== พื้นหลังแสงลอย ===== */
+body::before, body::after {
+  content: ""; position: fixed; inset: -50%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 35% 35%, rgba(150,100,220,.45), transparent 30%),
+    radial-gradient(circle at 65% 60%, rgba(80,110,200,.35), transparent 30%);
+  animation: float 13s ease-in-out infinite alternate;
+}
+body::after { animation-duration: 19s; animation-direction: alternate-reverse; scale: -1 1; }
+@keyframes float {
+  from { transform: translate(-12%,-8%) rotate(0); }
+  to   { transform: translate(8%,12%) rotate(130deg); }
+}
+/* ===== เมนูวงกลมกระจก ===== */
+.glass {
+  position: fixed; top: 16px; right: 16px; z-index: 10;
+  width: 52px; height: 52px; overflow: hidden; border-radius: 26px;
+  background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.22);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  transition: .5s cubic-bezier(.22,1,.36,1);
+}
+.glass.open { width: calc(100% - 32px); height: 388px; }
+.burger {
+  position: absolute; top: 0; right: 0; width: 50px; height: 50px;
+  padding: 0; background: none; border: 0; cursor: pointer;
+}
+.burger span {
+  display: block; width: 22px; height: 2px; margin: 4px auto;
+  border-radius: 2px; background: #fff; transition: .3s;
+}
+.open .burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.open .burger span:nth-child(2) { opacity: 0; }
+.open .burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.logo, .tabs, .signin { opacity: 0; visibility: hidden; transition: .25s; }
+.open .logo, .open .tabs, .open .signin { opacity: 1; visibility: visible; transition-delay: .15s; }
+.logo { position: absolute; top: 13px; left: 24px; font-size: 19px; font-weight: 500; }
+.tabs { display: flex; flex-direction: column; padding: 60px 12px 0; }
+.tabs button, .signin {
+  border: 0; border-radius: 99px; color: #fff; font: 16px Prompt, sans-serif;
+  white-space: nowrap; cursor: pointer;
+}
+.tabs button { background: none; padding: 10px 14px; text-align: left; }
+.tabs button.active { background: rgba(255,255,255,.14); }
+.signin {
+  position: absolute; bottom: 14px; left: 14px; right: 14px; height: 42px;
+  background: #383744;
+}
+/* จอกว้าง: เป็นแถบยาวแนวนอน */
+@media (min-width: 760px) {
+  .glass.open { height: 56px; }
+  .logo { top: 15px; }
+  .tabs { flex-direction: row; justify-content: center; padding: 7px 170px 0 110px; }
+  .tabs button { padding: 9px 12px; }
+  .signin { left: auto; right: 58px; bottom: 6px; width: 100px; }
+}
+/* ===== หน้าแต่ละแท็บ ===== */
+.page { display: none; width: 100%; max-width: 420px; padding: 0 16px; text-align: center; }
+.page.show { display: block; animation: in .4s ease; }
+@keyframes in { from { opacity: 0; transform: translateY(12px); } }
+.page p { color: #c9c6d8; }
+/* ===== ปุ่ม ===== */
+.buttons { display: flex; gap: 14px; }
+.btn {
+  flex: 1; height: 60px; display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid transparent; border-radius: 99px; cursor: pointer;
+  background: linear-gradient(#383744,#383744) padding-box,
+    linear-gradient(135deg,#7c7aab,#45465c 50%,#6e6c99) border-box;
+  color: #fff; font: 500 20px Prompt, sans-serif;
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s;
+}
+.btn:active { transform: scale(.94); box-shadow: 0 0 22px rgba(150,130,220,.4); }
+/* ===== ไอคอนบนปุ่ม ===== */
+.btn { gap: 10px; }
+.btn svg {
+  width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor;
+  stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+/* ===== ปุ่ม Sign In กระจกใส เล่นแสง ===== */
+.signin {
+  height: 48px; overflow: hidden; isolation: isolate;
+  font-weight: 500; letter-spacing: .5px;
+  border: 1px solid rgba(255,255,255,.22);
+  background:
+    radial-gradient(70% 90% at 50% 120%, rgba(175,135,255,.6), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.35),
+    0 8px 22px rgba(120,90,210,.3);
+}
+/* แถบแสงกวาดผ่านกระจกเป็นจังหวะ */
+.signin::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -40%;
+  width: 30%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent);
+  animation: shine 3.5s ease-in-out infinite;
+}
+@keyframes shine { 0% { left: -40%; } 45%, 100% { left: 120%; } }
+.signin:active { filter: brightness(1.35); }
+/* ===== ฟอร์มกระจก ===== */
+.modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(20,18,30,.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.modal[hidden] { display: none; }
+.card { width: 100%; max-width: 340px; padding: 24px; display: flex; flex-direction: column; gap: 12px;
+  border-radius: 26px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.09);
+  animation: in .35s ease; }
+.card h2 { margin: 0; text-align: center; font-weight: 500; }
+.card input, .card button { height: 46px; border-radius: 99px; font: 16px Prompt, sans-serif; color: #fff; }
+.card input { padding: 0 18px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.2); }
+.card button { border: 0; cursor: pointer; background: linear-gradient(135deg,#6a3df0,#9b6bff); }
+.card button:disabled { opacity: .5; }
+.card #close { background: transparent; height: 32px; }
+#msg { margin: 0; min-height: 20px; text-align: center; color: #ffd0e0; font-size: 14px; }
+.card .terms { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.card .terms input { height: 18px; width: 18px; padding: 0; }
+/* ===== ตรวจข้อมูลแบบเรียลไทม์ ===== */
+.modal { overflow-y: auto; }
+.card { margin: auto; }
+.card input { width: 100%; flex-shrink: 0; }
+.tip { flex-shrink: 0; overflow: hidden; margin: -12px 0 0; padding: 0 14px; max-height: 0;
+  list-style: none; border-radius: 22px; background: rgba(31,29,43,.85);
+  border: 1px solid transparent; font-size: 13px; text-align: left;
+  opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.96);
+  transition: .5s cubic-bezier(.22,1,.36,1); }
+.tip.open { margin: -4px 0 0; padding: 10px 14px; max-height: 240px;
+  border-color: rgba(255,255,255,.22); opacity: 1; visibility: visible; transform: none; }
+.tip li { transition: color .35s; }
+.bad { color: #ff6b7d; }
+.good { color: #5ee28f; }
+.opt { color: #c9c6d8; }
+/* ===== ปุ่มยืนยัน สีเดียวกับ Sign In ในเมนู ===== */
+.card #submit {
+  flex-shrink: 0; height: 48px; font-weight: 500; letter-spacing: .5px;
+  border: 1px solid rgba(255,255,255,.22);
+  background:
+    radial-gradient(70% 90% at 50% 120%, rgba(175,135,255,.6), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px rgba(120,90,210,.3);
+}
+.card #submit:active { filter: brightness(1.35); }
+/* ===== กรอบฟอร์มกระจกฝ้าสีขาว ===== */
+/* เอาเบลอออกจากฉากหลัง เพื่อให้กระจกเบลอของจริงด้านหลังได้ */
+.modal { background: rgba(20,18,30,.2); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.card {
+  border-radius: 40px; padding: 28px 24px;
+  background:
+    radial-gradient(75% 30% at 50% 0%, rgba(255,255,255,.38), transparent 100%),
+    rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.22);
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px rgba(120,90,210,.3);
+}
+.card input::placeholder { color: rgba(255,255,255,.75); }
+/* ===== กล่องเตือน กระจกโทนเดียวกับฟอร์ม ===== */
+.card .tip {
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.16), transparent 100%),
+    rgba(255,255,255,.07);
+}
+.card .tip.open { border-color: rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+.card .bad { color: #ffc2cc; }
+.card .good { color: #b4f5cd; }
+.card .opt { color: #e4e1ee; }
+/* ===== ปุ่มกากบาทมุมขวาบน ===== */
+.card { position: relative; }
+.card #close {
+  position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; padding: 0;
+  border-radius: 50%; background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+}
+/* ===== ปุ่ม Sign Up / Login หน้าแรก ===== */
+.buttons .btn {
+  border: 1px solid rgba(255,255,255,.3);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+/* Sign Up: ม่วงอมเทา ละมุน */
+.buttons .btn:first-child {
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.35), transparent 100%),
+    linear-gradient(135deg,#56527a,#77709e 55%,#8c83ad);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 24px rgba(120,105,180,.35);
+}
+/* Login: กระจกใส เรืองแสงม่วงจากด้านล่าง */
+.buttons .btn:last-child {
+  background:
+    radial-gradient(70% 90% at 50% 120%, rgba(175,135,255,.7), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.05));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 24px rgba(120,90,210,.35);
+}
+.buttons .btn:active { filter: brightness(1.2); }
+/* ===== ป๊อปอัพยืนยันอีเมล ===== */
+#verify { z-index: 25; }
+#chmail { z-index: 26; background: rgba(18,16,28,.85); }
+#chmail .card button { flex-shrink: 0; }
+#verify .card { text-align: center; align-items: stretch; }
+#verify svg { width: 72px; height: 72px; align-self: center; fill: none; stroke: #fff;
+  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 14px rgba(255,255,255,.5)); }
+#verify p { margin: 0; line-height: 1.6; }
+#verify small { color: #d8d5e6; font-size: 13px; }
+#verify #v-email { font-weight: 500; word-break: break-all; }
+#verify button { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.22);
+  flex-shrink: 0; height: 40px; font-size: 14px; }
+#v-msg { min-height: 20px; font-size: 13px; }
+/* ===== แถบเมนูล่าง ===== */
+.dock { position: fixed; z-index: 5; left: 0; right: 0; margin: 0 auto;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  width: calc(100% - 24px); max-width: 420px; height: 72px; display: flex; padding: 0 6px;
+  border-radius: 28px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.09);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px rgba(120,90,210,.3);
+  animation: in .5s cubic-bezier(.22,1,.36,1); }
+.dock[hidden] { display: none; }
+.dock button { flex: 1; position: relative; padding: 0; background: none; border: 0;
+  color: #c9c6d8; cursor: pointer; isolation: isolate; }
+/* แสงส่องจากด้านล่าง เฉพาะช่องที่เลือก */
+.dock button::after { content: ""; position: absolute; z-index: -2; left: 0; right: 0; bottom: 0; height: 100%;
+  background: linear-gradient(0deg, rgba(190,160,255,.65), transparent 85%);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  opacity: 0; transform: scaleY(0); transform-origin: bottom; transition: .45s cubic-bezier(.22,1,.36,1); }
+.dock .ic { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; margin: auto;
+  border-radius: 50%; border: 1px solid transparent; transition: .45s cubic-bezier(.34,1.56,.64,1); }
+.dock svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round; }
+.dock .on { color: #fff; }
+.dock .on::after { opacity: 1; transform: none; }
+/* ช่องที่เลือก: เด้งใหญ่ ลอยขึ้น สีครึ่งวงล่าง */
+.dock .on .ic { transform: translateY(-10px) scale(1.28); border-color: rgba(255,255,255,.4);
+  background: linear-gradient(180deg, rgba(255,255,255,.14) 50%, #7f72b8 50%);
+  box-shadow: 0 6px 18px rgba(130,100,220,.55); }
+body.has-dock { padding-bottom: 100px; }
+.page :where(button).out { height: 46px; padding: 0 28px; border-radius: 99px; color: #fff; font: 16px Prompt, sans-serif;
+  background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.22); cursor: pointer; }
+/* ===== ลืมรหัสผ่าน ===== */
+.forgot-row { margin: -4px 8px 0 0; text-align: right; font-size: 14px; color: #e4e1ee; }
+.card #forgot { height: auto; padding: 4px 0; background: none; border: 0;
+  font-size: 14px; font-weight: 500; text-decoration: underline; }
+/* ===== แถบล่าง: ขอบนูน แสงละมุน เลื่อนลื่น ===== */
+.dock { --i: 0; border-radius: 36px; border: 1.5px solid transparent;
+  background:
+    linear-gradient(180deg,#46445a,#34324a) padding-box,
+    linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 45%, rgba(255,255,255,.3)) border-box;
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.18), inset 0 -3px 6px rgba(0,0,0,.25),
+    0 12px 28px rgba(0,0,0,.4); }
+.dock::before, .dock::after { content: ""; position: absolute; z-index: -1; left: 6px; bottom: 0;
+  width: calc((100% - 12px) / 5); pointer-events: none;
+  transform: translateX(calc(var(--i) * 100%)); transition: transform .6s cubic-bezier(.4,0,.2,1); }
+/* แสงฟุ้งจากด้านล่าง */
+.dock::before { height: 100%;
+  background: radial-gradient(50% 75% at 50% 100%, rgba(180,150,255,.6), rgba(160,130,255,.2) 55%, transparent 100%); }
+/* เส้นแสงที่ขอบล่าง */
+.dock::after { height: 2px; bottom: -1px;
+  background: linear-gradient(90deg, transparent, #d9ccff, transparent);
+  box-shadow: 0 0 12px rgba(180,150,255,.5); border-radius: 50%; }
+.dock button::after { display: none; }
+.dock .ic { position: relative; isolation: isolate; transition: transform .6s cubic-bezier(.34,1.3,.64,1),
+  border-color .5s, box-shadow .5s; }
+.dock .ic::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
+  background: linear-gradient(180deg, #4d4a66 35%, #8576c4);
+  opacity: 0; transition: opacity .5s; }
+.dock .on .ic { background: none; transform: translateY(-10px) scale(1.25);
+  border-color: rgba(255,255,255,.35);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 8px 18px rgba(130,100,220,.4); }
+.dock .on .ic::before { opacity: 1; }
+.dock button { transition: color .5s; }
+.page.show { animation-duration: .6s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+/* ===== ขอบแถบโค้งนูนครอบวงกลมที่เลือก ===== */
+.dock { padding: 0 36px; border-radius: 24px; }
+.dock::before, .dock::after { left: 36px; width: calc((100% - 72px) / 5); }
+.dock .hump { position: absolute; top: -18px; width: 92px; height: 24px; overflow: visible; pointer-events: none;
+  left: calc(36px + (100% - 72px) / 5 * (var(--i) + .5) - 46px);
+  transition: left .6s cubic-bezier(.4,0,.2,1); }
+.dock .hump .fill { fill: #46445a; stroke: none; }
+.dock .hump .rim { fill: none; stroke: rgba(255,255,255,.4); stroke-width: 1.5; }
+/* ===== การ์ดผู้ใช้ ===== */
+.pcard { max-width: 340px; margin: 0 auto; padding: 26px 20px 22px; border-radius: 36px;
+  background: radial-gradient(75% 30% at 50% 0%, rgba(255,255,255,.32), transparent 100%), rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.22);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px rgba(120,90,210,.3); }
+.avatar { width: 104px; height: 104px; margin: 0 auto 18px; padding: 3px; border-radius: 50%;
+  background: linear-gradient(135deg,#d9ccff,#6e6c99 50%,#b79cff);
+  box-shadow: 0 0 22px rgba(160,130,255,.45); }
+.avatar svg { width: 100%; height: 100%; padding: 20px; border-radius: 50%; background: #3d3a55;
+  fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; }
+.pcard dl { margin: 0 0 16px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.pcard dl div { padding: 8px 18px; border-radius: 18px; background: rgba(0,0,0,.18);
+  border: 1px solid rgba(255,255,255,.14); }
+.pcard dt { font-size: 12px; color: #c9c6d8; }
+.pcard dd { margin: 0; font-size: 16px; word-break: break-all; }
+.pcard .blur { filter: blur(5px); user-select: none; letter-spacing: 3px; }
+/* ===== ขอบรุ้งพาสเทลไฟวิ่ง ===== */
+.avatar { position: relative; isolation: isolate; padding: 4px; background: none;
+  box-shadow: 0 0 22px rgba(200,180,255,.45); }
+.avatar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
+  background: conic-gradient(#ffc2d9,#ffe0b8,#fff5b8,#c6f7d0,#bfe6ff,#d9ccff,#ffc2d9);
+  animation: ring 3s linear infinite; }
+@keyframes ring { to { transform: rotate(360deg); } }
+.avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.avatar [hidden] { display: none; }
+/* ===== ปุ่มแก้ไข / ออกจากระบบ ===== */
+.p-actions { display: flex; gap: 10px; }
+.p-actions .out { flex: 1; padding: 0 8px; white-space: nowrap; font-size: 15px; }
+#edit .card button { flex-shrink: 0; background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.22); }
+#edit .card #e-del { color: #ffc2cc; }
+#edit button[hidden] { display: none; }
+/* ===== ปุ่มดินสอ + กล้อง ===== */
+.avatar-wrap { position: relative; width: 104px; margin: 0 auto 18px; }
+.avatar-wrap .avatar { margin: 0; }
+#p-pencil { position: absolute; left: 50%; bottom: -12px; translate: -50% 0; width: 34px; height: 34px;
+  padding: 7px; border-radius: 50%; cursor: pointer; background: #55517a;
+  border: 1.5px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.35); animation: in .35s ease; }
+#p-pencil[hidden] { display: none; }
+#p-pencil svg { display: block; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 1.8;
+  stroke-linejoin: round; }
+#e-video { width: 220px; height: 220px; align-self: center; object-fit: cover; border-radius: 50%;
+  transform: scaleX(-1); border: 2px solid rgba(255,255,255,.5); }
+#e-video[hidden] { display: none; }
+/* ===== เปลี่ยนรหัสผ่าน ===== */
+.avatar-wrap { margin-bottom: 28px; }
+#p-pencil { bottom: -19px; }
+.pw-row { position: relative; }
+#p-pwedit { position: absolute; right: 12px; top: 50%; translate: 0 -50%; width: 34px; height: 34px;
+  padding: 7px; border-radius: 50%; cursor: pointer; background: #55517a; border: 1.5px solid #fff; }
+#p-pwedit[hidden] { display: none; }
+#p-pwedit svg { display: block; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 1.8;
+  stroke-linejoin: round; }
+/* ===== ปรับให้พอดีทุกจอ ===== */
+body { min-height: 100dvh; padding: 84px 0; }
+body.has-dock { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+.glass { top: calc(16px + env(safe-area-inset-top, 0px)); }
+/* ไอแพด */
+@media (min-width: 600px) {
+  .page { max-width: 560px; }
+  .pcard { max-width: 420px; }
+  .card { max-width: 400px; }
+  .dock { max-width: 520px; }
+}
+/* ไอแพดแนวตั้ง: บีบเมนูบนไม่ให้ทับกัน */
+@media (min-width: 760px) and (max-width: 959px) {
+  .tabs { padding: 7px 162px 0 100px; }
+  .tabs button { padding: 9px 8px; font-size: 14px; }
+}
+/* คอม */
+@media (min-width: 1024px) {
+  .page { max-width: 640px; }
+  .page h1 { font-size: 40px; }
+  .buttons { max-width: 440px; margin: 0 auto; }
+}
+/* มือถือจอเล็ก */
+@media (max-width: 359px) {
+  .btn { font-size: 17px; }
+  .dock { padding: 0 20px; }
+  .dock::before, .dock::after { left: 20px; width: calc((100% - 40px) / 5); }
+  .dock .hump { left: calc(20px + (100% - 40px) / 5 * (var(--i) + .5) - 46px); }
+  .p-actions { flex-direction: column; }
+  .p-actions .out { flex: none; }
+}
+/* มือถือแนวนอนจอเตี้ย: เมนูเป็น 2 คอลัมน์ */
+@media (max-width: 759px) and (max-height: 430px) {
+  .glass.open { height: 260px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+}
+/* ===== ปุ่มเปลี่ยนภาษา กระจก ===== */
+#lang { position: absolute; top: 9px; right: 58px; height: 34px; padding: 0 12px; display: flex; align-items: center; gap: 6px;
+  border-radius: 99px; color: #fff; font: 500 13px Prompt, sans-serif; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.22);
+  background: radial-gradient(70% 90% at 50% 120%, rgba(175,135,255,.6), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(120,90,210,.3);
+  opacity: 0; visibility: hidden; transition: .25s; }
+.open #lang { opacity: 1; visibility: visible; transition-delay: .15s; }
+#lang:active { filter: brightness(1.35); }
+#lang svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+@media (min-width: 760px) {
+  #lang { top: 10px; right: 166px; }
+  .tabs { padding-right: 236px; }
+}
+@media (min-width: 760px) and (max-width: 959px) {
+  .tabs { padding-left: 108px; }
+  .tabs button { padding: 9px 6px; font-size: 13px; }
+}
+.goods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 22px; }
+.good-card { padding: 10px; border-radius: 24px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.22); overflow-wrap: anywhere; }
+.good-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; }
+.good-card p { margin: 6px 0 0; }
+#who { color: #fff; font-size: 18px; }
+.good-card { cursor: pointer; color: #fff; font: inherit; }
+#item img { width: 100%; max-height: 260px; object-fit: contain; border-radius: 22px; }
+#item p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+#item button { flex-shrink: 0; }
+.cart-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 10px 16px; border-radius: 20px; background: rgba(255,255,255,.09); text-align: left; }
+.cart-row button { border: 1px solid rgba(255,255,255,.22); border-radius: 99px; background: none; color: #fff; padding: 6px 12px; font: inherit; }
+/* ===== การ์ดสินค้า สีชัด ===== */
+.good-card { padding: 10px 10px 14px; border: 1px solid rgba(217,204,255,.55);
+  background: linear-gradient(160deg, #6f55c8, #3b2d6e);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 24px rgba(20,10,50,.45); }
+.page .good-card p { color: #fff; font-size: 16px; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.page .good-card p:nth-last-child(2) { color: #ffe58a; font-size: 24px; }
+.page .good-card p:last-child { display: inline-block; margin-top: 8px; padding: 3px 14px; border-radius: 99px;
+  font-size: 13px; background: rgba(255,255,255,.2); }
+.good-card:active { transform: scale(.96); }
+.qty { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; width: 180px; margin: 0 auto; padding: 6px;
+  border-radius: 99px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.22); }
+.card .qty button { width: 46px; height: 46px; padding: 0; font-size: 26px; line-height: 1; border-radius: 50%; border: 1px solid rgba(255,255,255,.4);
+  background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.06)); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px rgba(0,0,0,.25);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+#q-num { font-size: 20px; font-weight: 500; }
+.dock.none .hump, .dock.none::before, .dock.none::after { display: none; }
+.card .x { position: absolute; top: 14px; right: 14px; z-index: 2; width: 38px; height: 38px; padding: 0; border-radius: 50%;
+  background: rgba(40,30,70,.75); border: 1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px; border-radius: 99px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2); }
+.chips button { flex: none; padding: 8px 16px; border: 0; border-radius: 99px; background: none; color: #fff; font: 14px Prompt, sans-serif; }
+.chips button.on { background: linear-gradient(135deg,#6a3df0,#9b6bff); }
+.badge { align-self: center; padding: 3px 14px; border-radius: 99px; font-size: 13px; background: linear-gradient(135deg,#6a3df0,#c07bff); }
+#pop { z-index: 22; }
+#pop .card { text-align: center; padding-top: 56px; background: linear-gradient(160deg, rgba(120,90,210,.85), rgba(45,35,85,.9)); }
+#pop p, .note p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+#pop #pop-hour { flex-shrink: 0; }
+.note { margin-bottom: 12px; padding: 14px 16px; text-align: left; border-radius: 24px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); }
+.note time { float: right; font-size: 11px; color: #d9ccff; }
+.note b { display: block; clear: both; }
+/* ===== ป๊อปอัพประกาศ โทนนุ่ม ===== */
+#pop .card { background: linear-gradient(170deg, rgba(70,68,86,.92), rgba(40,39,52,.94)); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 16px 40px rgba(0,0,0,.4);
+  animation: soft .8s cubic-bezier(.22,1,.36,1); }
+@keyframes soft { from { opacity: 0; transform: translateY(30px) scale(.94); filter: blur(8px); } }
+.badge { background: rgba(255,255,255,.14); }
+#pop-img, .note img { width: 100%; border-radius: 20px; }
+#pop-img[hidden] { display: none; }
+.card #pop-hour { border: 1px solid rgba(255,255,255,.22);
+  background: radial-gradient(70% 90% at 50% 120%, rgba(175,135,255,.6), transparent 70%), linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px rgba(120,90,210,.3); }
+.card #pop-hour[hidden] { display: none; }
+.spark { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: #e9e0ff; box-shadow: 0 0 12px #c9b4ff; pointer-events: none; }
+.note { display: block; width: 100%; color: #fff; font: 15px Prompt, sans-serif; cursor: pointer; }
+.note p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.note img { max-height: 120px; object-fit: cover; margin-top: 8px; }
+/* ===== ใส่ตะกร้า: กระจกใส ===== */
+.card #i-add { border: 1px solid rgba(255,255,255,.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.08) 55%, rgba(255,255,255,.18));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 8px 20px rgba(0,0,0,.25); font-weight: 500; }
+/* ===== ป๊อปอัพประกาศ: ขาวนวลละมุน ===== */
+#pop .card { color: #35314d; border: 1px solid rgba(255,255,255,.85);
+  background: radial-gradient(90% 40% at 50% 0%, #fff, transparent), linear-gradient(160deg, rgba(246,244,251,.97), rgba(213,208,229,.97));
+  box-shadow: inset 0 1px 0 #fff, 0 18px 44px rgba(20,16,40,.4); }
+#pop .badge { color: #4d4770; background: rgba(110,100,160,.14); }
+.card #pop-x { color: #4d4770; background: rgba(255,255,255,.8); border: 1px solid rgba(110,100,160,.25); box-shadow: 0 4px 12px rgba(70,60,120,.18); }
+.card #pop-hour { color: #fff; font-weight: 500; border: 1px solid rgba(255,255,255,.7);
+  background: radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.35), transparent), linear-gradient(135deg, #6d6796, #938bb5);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 8px 20px rgba(90,80,140,.4); }
+.card #pop-x:active, .card #pop-hour:active, .card #i-add:active { transform: scale(.95); }
+/* ===== ปุ่มปิด 1 ชม: นุ่ม กดค้างมีแสงวิ่ง ===== */
+.card #pop-hour { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s, filter .45s; }
+.card #pop-hour::after { content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 35%; transform: skewX(-20deg); pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); }
+.card #pop-hour:active { transform: scale(.96); filter: brightness(1.12); box-shadow: 0 0 24px rgba(147,139,181,.8); }
+.card #pop-hour:active::after { animation: sweep .9s ease-in-out infinite; }
+@keyframes sweep { to { left: 120%; } }
+/* ===== รายละเอียดสินค้า เปิดนุ่ม ===== */
+#item:not([hidden]) { animation: fade .45s ease; }
+#item .card { animation: rise .55s cubic-bezier(.22,1,.36,1); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(40px) scale(.94); } }
+/* ===== การ์ดสินค้า: ม่วงอ่อนเกือบขาว ===== */
+.good-card { border-color: #fff; background: linear-gradient(165deg, #fbfaff, #ddd5f5);
+  box-shadow: inset 0 1px 0 #fff, 0 10px 24px rgba(20,10,50,.35); transition: transform .4s cubic-bezier(.22,1,.36,1); }
+.page .good-card p { color: #35304f; text-shadow: none; }
+.page .good-card p:nth-last-child(2) { color: #6a48c9; }
+.page .good-card p:last-child { background: rgba(106,72,201,.12); }
+/* ===== การ์ดสินค้า: ม่วงอ่อนปนเทา ===== */
+.good-card { border-color: rgba(255,255,255,.8); background: linear-gradient(165deg, #f1f0f4, #cfccda 55%, #b9b5c8); }
+.page .good-card p { color: #2f2d3a; }
+.page .good-card p:nth-last-child(2) { color: #544a80; }
+.page .good-card p:last-child { background: rgba(60,56,80,.14); }
+/* ===== แก้กระตุก: ไม่ใช้เบลอสดในป๊อปอัพสินค้าและประกาศ ===== */
+#item, #pop { background: rgba(18,16,28,.72); }
+#item .card { background: radial-gradient(75% 30% at 50% 0%, rgba(255,255,255,.22), transparent), linear-gradient(170deg, #565270, #37344c);
+  will-change: transform; }
+#item .card, #pop .card, .card #i-add, .card .qty button { backdrop-filter: none; -webkit-backdrop-filter: none; }
+@keyframes soft { from { opacity: 0; transform: translateY(30px) scale(.94); } }
+.field { flex-shrink: 0; padding: 10px 18px; text-align: left; border-radius: 20px; background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.18); }
+.field small { display: block; font-size: 12px; color: #cfc9e6; }
+.card .field h2 { text-align: left; font-size: 19px; overflow-wrap: anywhere; }
+#item #i-price { font-size: 20px; font-weight: 500; }
+/* ===== กระเป๋าเงิน ===== */
+.w-card { position: relative; overflow: hidden; isolation: isolate; text-align: left; padding: 24px 22px 18px; border-radius: 32px;
+  background: linear-gradient(135deg, #8a83ab, #55507a 50%, #35324c); border: 1px solid rgba(255,255,255,.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 16px 34px rgba(15,10,35,.5); }
+.w-card::before { content: ""; position: absolute; z-index: -1; width: 220px; height: 220px; right: -60px; top: -90px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.35), transparent 70%); }
+.w-card::after { content: ""; position: absolute; top: 0; bottom: 0; left: -50%; width: 30%; transform: skewX(-20deg); pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent); animation: shine 5s ease-in-out infinite; }
+.w-money { display: flex; align-items: center; justify-content: space-between; font-size: 38px; font-weight: 500; margin: 4px 0 18px; }
+#w-eye { width: 40px; height: 40px; padding: 8px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); }
+#wallet svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.w-brand { font-size: 13px; letter-spacing: 2px; color: #e4e1ee; }
+.w-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.w-acts button, .w-grid button { color: #fff; font: 13px Prompt, sans-serif; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.09);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28); transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.w-acts button { padding: 10px 0; border-radius: 22px; }
+.w-acts i { display: block; font-style: normal; font-size: 22px; }
+.w-box { margin-bottom: 14px; padding: 18px; text-align: left; border-radius: 30px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); }
+.w-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.w-grid button { height: 44px; border-radius: 99px; font-size: 16px; }
+.w-grid button.on { color: #35314d; background: linear-gradient(160deg, #fff, #d5d0e5); }
+#w-amt, #w-go { width: 100%; height: 48px; border-radius: 99px; font: 16px Prompt, sans-serif; color: #fff; }
+#w-amt { padding: 0 20px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.2); }
+#w-go { margin-top: 10px; border: 1px solid rgba(255,255,255,.5); background: linear-gradient(135deg, #6d6796, #938bb5); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 20px rgba(20,10,50,.35); }
+.w-box p { margin: 10px 0 0; text-align: center; font-size: 14px; }
+.w-acts button:active, .w-grid button:active, #w-go:active { transform: scale(.94); }
+/* ===== หน้าเติมเงิน: Shrink header ===== */
+#topup { align-self: flex-start; min-height: calc(100vh + 80px); }
+.sh { position: sticky; top: -64px; z-index: 4; height: 220px; margin-bottom: 16px; --k: 0; }
+.sh-in { position: relative; height: 100%; }
+.sh-in::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% - var(--k) * 140px); border-radius: 30px;
+  background: linear-gradient(135deg, #8a83ab, #55507a 55%, #393651); border: 1px solid rgba(255,255,255,.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 14px 28px rgba(15,10,35,.5); }
+.sh h2 { position: absolute; left: 0; right: 0; bottom: 26px; margin: 0; font-size: 22px; font-weight: 500; }
+.sh-big { position: absolute; left: 0; right: 0; top: 34px; opacity: calc(1 - var(--k) * 1.8); transform: scale(calc(1 - var(--k) * .3)); }
+.sh-big small { display: block; color: #e4e1ee; }
+.sh-big b { font-size: 46px; font-weight: 500; }
+#sh-back { position: absolute; left: 16px; bottom: 20px; width: 40px; height: 40px; padding: 0 0 4px; border-radius: 50%; color: #fff; font-size: 26px;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); }
+.pay { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 18px; border-radius: 99px; background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.16); cursor: pointer; }
+.pay:has(:checked) { border-color: #d9ccff; background: rgba(217,204,255,.18); }
+.pay input { accent-color: #b7a5f0; width: 18px; height: 18px; }
+.w-acts { grid-template-columns: 1fr; }
+.sh h2 { pointer-events: none; }
+#sh-back { z-index: 2; }
+.tx { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 16px; border-radius: 20px; background: rgba(0,0,0,.24); }
+.tx span { min-width: 0; overflow-wrap: anywhere; }
+.tx small { display: block; font-size: 12px; color: #c9c6d8; }
+.tx b { font-size: 18px; font-weight: 500; white-space: nowrap; }
+.tx.out b { color: #ff7b8a; }
+.tx.in b { color: #6ff0a0; }
+#su-links { display: flex; justify-content: space-between; flex-shrink: 0; padding: 0 6px; }
+#su-links[hidden] { display: none; }
+.card #su-links button { height: auto; padding: 4px 0; background: none; border: 0; font-size: 13px; text-decoration: underline; color: #e4e1ee; }
+/* แถบล่างของผู้ที่ยังไม่สมัคร: 2 ช่อง */
+.dock.guest { max-width: 250px; }
+.dock.guest [data-page="wallet"], .dock.guest [data-page="profile"], .dock.guest [data-page="alerts"] { display: none; }
+.dock.guest::before, .dock.guest::after { width: calc((100% - 72px) / 2); }
+.dock.guest .hump { left: calc(36px + (100% - 72px) / 2 * (var(--i) + .5) - 46px); }
+#guest-box[hidden], .pcard[hidden] { display: none; }
+#guest-box .buttons { margin-top: 20px; }
+.hello { font-size: 24px; font-weight: 500; }
+.card #i-buy { font-weight: 500; color: #35314d; border: 1px solid #fff; background: linear-gradient(160deg, #fff, #cfcade); }
+.card #i-buy:disabled { opacity: .5; }
+.dock.guest { max-width: 320px; }
+.dock.guest [data-page="profile"] { display: block; }
+.dock.guest::before, .dock.guest::after { width: calc((100% - 72px) / 3); }
+.dock.guest .hump { left: calc(36px + (100% - 72px) / 3 * (var(--i) + .5) - 46px); }
+/* ===== เลื่อนแล้วค่อยๆ ลอยขึ้นและชัด ===== */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .w-box, .good-card, .note, .tx, .cart-row { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes reveal { from { opacity: .2; transform: translateY(28px); } }
+/* ===== ป๊อปอัพยืนยันซื้อ + หน้าออเดอร์ ===== */
+.glass.open { height: 430px; }
+@media (max-width: 759px) and (max-height: 430px) { .glass.open { height: 300px; } }
+@media (min-width: 760px) { .glass.open { height: 56px; } }
+@media (min-width: 760px) and (max-width: 959px) { .tabs button { padding: 9px 3px; font-size: 12px; } }
+#ask { z-index: 23; background: rgba(18,16,28,.75); }
+#ask .card { text-align: center; background: radial-gradient(75% 30% at 50% 0%, rgba(255,255,255,.28), transparent), linear-gradient(170deg,#565270,#33304a); }
+#ask p { margin: 0; white-space: pre-line; color: #e4e1ee; overflow-wrap: anywhere; }
+#ask b { font-size: 38px; font-weight: 500; }
+#ask button { flex-shrink: 0; height: 48px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); }
+#ask #ask-ok { color: #35314d; font-weight: 500; background: linear-gradient(160deg,#fff,#cfcade); }
+.order { margin-bottom: 16px; text-align: left; border-radius: 30px; overflow: hidden; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 12px 28px rgba(15,10,35,.45); }
+.o-head { padding: 16px 20px; background: linear-gradient(135deg,#8a83ab,#55507a 55%,#393651); }
+.o-head h3 { margin: 0; font-size: 20px; font-weight: 500; overflow-wrap: anywhere; }
+.page .o-head p { margin: 2px 0 0; color: #f1eefc; font-size: 14px; }
+.o-body { padding: 6px 20px 18px; border-top: 2px dashed rgba(255,255,255,.3); }
+.o-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.o-row span { color: #c9c6d8; flex-shrink: 0; }
+.o-row b { font-weight: 500; text-align: right; overflow-wrap: anywhere; min-width: 0; white-space: pre-line; }
+.o-code { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 8px 8px 16px; border-radius: 20px; background: rgba(0,0,0,.28); border: 1px solid rgba(217,204,255,.4); }
+.o-code code { flex: 1; min-width: 0; overflow-wrap: anywhere; user-select: text; color: #e9e0ff; }
+.o-code button { border: 0; border-radius: 99px; padding: 6px 14px; color: #fff; font: 13px Prompt, sans-serif; background: linear-gradient(135deg,#6a3df0,#9b6bff); }
+/* ===== ออเดอร์แบบม้วนเปิด ===== */
+.o-head { display: block; width: 100%; position: relative; padding-right: 54px; border: 0; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.o-head h3, .o-head p { display: block; }
+.o-head::after { content: "⌄"; position: absolute; right: 20px; top: 24%; font-size: 24px; transition: transform .6s; }
+.order.open .o-head::after { transform: rotate(180deg); }
+.o-roll { display: grid; grid-template-rows: 0fr; visibility: hidden; perspective: 900px; transition: grid-template-rows .7s cubic-bezier(.22,1,.36,1), visibility .7s; }
+.o-roll > div { min-height: 0; overflow: hidden; }
+.o-roll .o-body { transform-origin: top; transform: rotateX(-88deg); opacity: 0; transition: transform .7s cubic-bezier(.34,1.3,.64,1), opacity .5s; }
+.order.open .o-roll { grid-template-rows: 1fr; visibility: visible; }
+.order.open .o-body { transform: none; opacity: 1; }
+/* ===== ซื้อสำเร็จ ===== */
+#done { z-index: 23; background: rgba(20,18,32,.92); overflow-x: hidden; }
+.done-in { width: 100%; max-width: 360px; margin: auto; text-align: center; }
+#done svg { width: 130px; height: 130px; overflow: visible; filter: drop-shadow(0 0 22px rgba(165,125,255,.75)); animation: pop .6s cubic-bezier(.34,1.7,.64,1); }
+#done circle { fill: #705abe; stroke: #e1d6ff; stroke-width: 3; }
+#done path { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; animation: draw .55s .45s ease both; }
+#done h2 { font-weight: 500; animation: in .5s 1s both; }
+#done-card { animation: print 1.1s 1.7s cubic-bezier(.22,1,.36,1) both; }
+#done-card .o-head { cursor: default; } #done-card .o-head::after { display: none; }
+#done-go { width: 100%; height: 50px; border: 0; border-radius: 99px; color: #35314d; font: 500 18px Prompt, sans-serif; background: linear-gradient(160deg,#fff,#cfcade); cursor: pointer; animation: in .5s 2.7s both; }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes draw { from { stroke-dashoffset: 100; } }
+@keyframes print { from { clip-path: inset(-40px -40px 100% -40px); transform: translateY(-40px); } to { clip-path: inset(-40px); } }
+@media (prefers-reduced-motion: reduce) { #done *, .o-roll, .o-roll .o-body { animation: none !important; transition: none !important; } }
+/* ===== ดินสอ โผล่และหายแบบนุ่ม ===== */
+#p-pencil, #p-pwedit { transition: opacity .45s, scale .55s cubic-bezier(.34,1.5,.64,1), visibility .45s; }
+#p-pencil[hidden], #p-pwedit[hidden] { display: block; opacity: 0; scale: .3; visibility: hidden; }
+#p-pencil:active, #p-pwedit:active { scale: .88; }
+/* ===== ป๊อปอัพยืนยันและเปลี่ยนรหัส เด้งนุ่ม ===== */
+#ask:not([hidden]), #pwbox:not([hidden]) { animation: fade .35s ease; }
+#ask:not([hidden]) .card, #pwbox:not([hidden]) .card { animation: bounce .6s cubic-bezier(.34,1.45,.64,1); }
+@keyframes bounce { from { opacity: 0; transform: translateY(50px) scale(.8); } }
+/* ===== ข้อความใส่ตะกร้า อยู่ตรงกลาง ===== */
+#item #i-msg { text-align: center; flex-shrink: 0; min-height: 22px; }
+.fly { position: fixed; z-index: 30; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; pointer-events: none;
+  background: linear-gradient(135deg,#6a3df0,#c9b4ff); border: 2px solid #fff; box-shadow: 0 0 22px #a98bff; }
+/* ===== หน้าซื้อสำเร็จ โทนละมุน ===== */
+#done { background:
+  radial-gradient(70% 40% at 50% 14%, rgba(150,125,215,.34), transparent 100%),
+  radial-gradient(80% 50% at 90% 100%, rgba(80,110,200,.2), transparent 100%),
+  #2b2937; }
+#done svg { width: 124px; height: 124px; border-radius: 50%; filter: drop-shadow(0 8px 24px rgba(147,130,200,.45));
+  animation: pop .8s cubic-bezier(.34,1.45,.64,1), halo 2.8s 1s ease-in-out infinite; }
+#done circle { fill: url(#done-fill); stroke: rgba(255,255,255,.55); stroke-width: 1.5; }
+#done path { stroke: #fbf9ff; stroke-width: 6.5; animation-duration: .7s; }
+@keyframes halo {
+  0%,100% { box-shadow: 0 0 0 8px rgba(185,168,235,.14), 0 0 0 18px rgba(185,168,235,.06); }
+  50% { box-shadow: 0 0 0 13px rgba(185,168,235,.11), 0 0 0 28px rgba(185,168,235,.03); } }
+#done h2 { margin-top: 34px; color: #f3f0fc; }
+#done-go { color: #fff; border: 1px solid rgba(255,255,255,.35);
+  background: radial-gradient(80% 70% at 50% 0%, rgba(255,255,255,.28), transparent), linear-gradient(135deg,#6d6796,#938bb5);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 24px rgba(20,14,45,.35); }
+#done-go:active { filter: brightness(1.15); }
+.done-hint { margin: 14px 0 0; font-size: 12px; color: #a9a5bd; animation: in .5s 3s both; }
+/* ===== ปุ่มคัดลอก ละมุน ===== */
+.o-code { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); }
+.o-code code { color: #eeeaf8; }
+.o-code button { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 7px 14px; cursor: pointer;
+  color: #e9e4fa; border: 1px solid rgba(217,204,255,.32);
+  background: linear-gradient(180deg, rgba(190,175,235,.26), rgba(150,135,200,.14));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+  transition: transform .4s cubic-bezier(.34,1.5,.64,1), background-color .4s, color .4s, border-color .4s; }
+.o-code button::before { content: ""; width: 14px; height: 14px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='3'/%3E%3Cpath d='M15 5H7a3 3 0 00-3 3v8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='3'/%3E%3Cpath d='M15 5H7a3 3 0 00-3 3v8'/%3E%3C/svg%3E") center / contain no-repeat; }
+.o-code button:active { transform: scale(.92); }
+.o-code button.ok { color: #d4f7e2; border-color: rgba(180,245,205,.45); background: rgba(120,210,165,.18); }
+.o-code button.ok::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E"); }
+/* ===== วาปไปหน้าออเดอร์ ===== */
+.warp { position: fixed; inset: 0; z-index: 40; background:
+  radial-gradient(60% 40% at 50% 50%, rgba(217,204,255,.5), transparent 100%), linear-gradient(160deg,#6d6796,#3d3a55 60%,#2b2937); }
+/* ===== ยอดใช้จ่ายรวมหน้าหลัก ===== */
+.total { position: relative; overflow: hidden; isolation: isolate; max-width: 380px; margin: 22px auto 0; padding: 24px 18px 22px; border-radius: 34px;
+  background: radial-gradient(75% 45% at 50% 0%, rgba(255,255,255,.24), transparent), linear-gradient(145deg, rgba(138,131,171,.6), rgba(56,55,68,.75));
+  border: 1px solid rgba(255,255,255,.26); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 32px rgba(15,10,35,.4); }
+.total::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -50%; width: 30%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); animation: shine 5s ease-in-out infinite; }
+.total small, .total span { display: block; color: #e4e1ee; font-size: 14px; }
+.total span { font-size: 12px; color: #c9c6d8; }
+.total b { display: block; margin: 6px 0; font-size: clamp(34px, 12vw, 52px); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(200,180,255,.55); }
+/* ===== หน้าตะกร้า ===== */
+#cart h1 { margin-bottom: 18px; }
+.ci { position: relative; display: flex; gap: 14px; margin-bottom: 14px; padding: 12px; text-align: left; border-radius: 28px;
+  background: radial-gradient(80% 50% at 20% 0%, rgba(255,255,255,.18), transparent), linear-gradient(150deg, rgba(138,131,171,.38), rgba(56,55,68,.72));
+  border: 1px solid rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 12px 26px rgba(15,10,35,.38); }
+.ci-pic { width: 92px; height: 92px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; object-fit: cover; border-radius: 20px;
+  background: linear-gradient(135deg,#8a83ab,#45415f); border: 1px solid rgba(255,255,255,.25); font-size: 34px; }
+.ci-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.ci-name { padding-right: 34px; font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.ci-unit { font-size: 12px; color: #c9c6d8; }
+.ci-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.ci-price { font-size: 20px; font-weight: 500; color: #e3d9ff; }
+.ci-qty { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 99px; background: rgba(0,0,0,.24); border: 1px solid rgba(255,255,255,.16); }
+.ci-qty b { min-width: 26px; text-align: center; font-weight: 500; }
+.ci button { color: #fff; font: 18px Prompt, sans-serif; cursor: pointer; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.24);
+  transition: transform .4s cubic-bezier(.34,1.6,.64,1); }
+.ci-qty button { width: 32px; height: 32px; background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.05)); }
+.ci button.ci-del { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.07); }
+.ci-del svg { width: 16px; height: 16px; fill: none; stroke: #d9d4ea; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ci button:active, .c-main:active { transform: scale(.9); }
+.ci button:disabled { opacity: .35; }
+.c-sum { margin-top: 20px; padding: 20px 20px 22px; text-align: left; border-radius: 32px;
+  background: radial-gradient(75% 35% at 50% 0%, rgba(255,255,255,.26), transparent), linear-gradient(145deg, rgba(138,131,171,.55), rgba(56,55,68,.85));
+  border: 1px solid rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 16px 34px rgba(15,10,35,.45); }
+.c-row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 14px; color: #d8d5e6; }
+.c-row.c-total { align-items: center; margin-top: 10px; padding-top: 14px; border-top: 2px dashed rgba(255,255,255,.24); color: #fff; font-size: 16px; }
+.c-total b { font-size: 34px; font-weight: 500; text-shadow: 0 0 20px rgba(200,180,255,.55); }
+.page p.c-warn { margin: 8px 0 0; text-align: center; font-size: 13px; color: #ffc2cc; }
+.c-main { position: relative; overflow: hidden; display: block; width: 100%; height: 54px; margin-top: 16px; border-radius: 99px; cursor: pointer;
+  color: #fff; font: 500 18px Prompt, sans-serif; border: 1px solid rgba(255,255,255,.4);
+  background: radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.34), transparent), linear-gradient(135deg,#6d6796,#9b91c2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 10px 26px rgba(147,130,200,.42); transition: transform .4s cubic-bezier(.34,1.5,.64,1); }
+.c-main::after { content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 30%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent); animation: shine 3.5s ease-in-out infinite; }
+.c-main:disabled { opacity: .5; }
+.c-main.c-soft { height: 46px; margin-top: 10px; font-size: 15px; background: rgba(255,255,255,.09); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+.c-empty { padding: 34px 22px 26px; border-radius: 36px; border: 1px solid rgba(255,255,255,.22);
+  background: radial-gradient(75% 40% at 50% 0%, rgba(255,255,255,.22), transparent), rgba(255,255,255,.07); }
+.c-empty svg { width: 96px; height: 96px; padding: 24px; border-radius: 50%; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  background: linear-gradient(135deg,#a99fd0,#665f92); box-shadow: 0 0 0 10px rgba(185,168,235,.12), 0 0 34px rgba(160,140,220,.45); animation: float-y 3s ease-in-out infinite alternate; }
+@keyframes float-y { to { transform: translateY(-8px); } }
+#cart-msg { min-height: 20px; text-align: center; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .c-empty svg, .c-main::after { animation: none; } }
+/* ===== กล่องคำนวณ Roblox ===== */
+.rbx { --p: 0%; position: relative; overflow: hidden; isolation: isolate; max-width: 380px; margin: 16px auto 0; padding: 22px 20px 20px; border-radius: 34px;
+  background: radial-gradient(75% 30% at 50% 0%, rgba(255,255,255,.28), transparent), linear-gradient(160deg, rgba(122,100,190,.55), rgba(56,55,68,.82));
+  border: 1px solid rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 16px 36px rgba(15,10,35,.45); }
+.rbx::before { content: ""; position: absolute; z-index: -1; width: 240px; height: 240px; right: -90px; bottom: -110px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(175,135,255,.55), transparent 70%); }
+.rbx h2 { margin: 0; font-size: 20px; font-weight: 500; }
+.rbx h2 small { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 400; color: #e9e0ff;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); vertical-align: 2px; }
+.rbx output { display: block; margin-top: 10px; font-size: 44px; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.rbx input { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 4px 0 0; background: none; cursor: pointer; touch-action: pan-y; }
+.rbx input::-webkit-slider-runnable-track { height: 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,.22);
+  background: linear-gradient(90deg, #7b55f0, #d9ccff) 0 / var(--p) 100% no-repeat, rgba(0,0,0,.3); }
+.rbx input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; border: 4px solid #fff;
+  background: linear-gradient(135deg, #6a3df0, #b99cff); box-shadow: 0 0 0 6px rgba(185,156,255,.22), 0 4px 14px rgba(0,0,0,.4); transition: box-shadow .3s; }
+.rbx input:active::-webkit-slider-thumb { box-shadow: 0 0 0 12px rgba(185,156,255,.25), 0 0 26px #b99cff; }
+.rbx input::-moz-range-track { height: 12px; border-radius: 99px; background: rgba(0,0,0,.3); }
+.rbx input::-moz-range-progress { height: 12px; border-radius: 99px; background: linear-gradient(90deg, #7b55f0, #d9ccff); }
+.rbx input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 4px solid #fff; background: #8a63f5; }
+.rbx-ends { display: flex; justify-content: space-between; font-size: 12px; color: #c9c6d8; }
+.rbx-price { margin-top: 14px; padding: 14px 12px; border-radius: 26px; color: #35314d;
+  background: linear-gradient(160deg, #fff, #d9d2f0); box-shadow: inset 0 1px 0 #fff, 0 10px 26px rgba(160,130,255,.4); }
+.rbx-price span { display: block; font-size: 13px; color: #5d5681; }
+.rbx-price b { display: block; font-size: 46px; font-weight: 500; line-height: 1.25; color: #5b36c9; font-variant-numeric: tabular-nums; }
+.page .rbx p.rbx-hint { margin: 12px 0 0; font-size: 13px; color: #c9c6d8; }
+.rbx-pop { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transform: translateY(-10px) scale(.9);
+  transition: .55s cubic-bezier(.34,1.45,.64,1); }
+.rbx-pop > div { min-height: 0; overflow: hidden; }
+.page .rbx-pop p { margin: 0; padding: 12px 14px; border-radius: 22px; font-size: 14px; color: #ffe9a8;
+  background: rgba(255,214,110,.13); border: 1px solid rgba(255,224,140,.45); }
+.rbx.warn .rbx-pop { grid-template-rows: 1fr; visibility: visible; opacity: 1; transform: none; margin-top: 12px; }
+.rbx.warn .rbx-hint { display: none; }
+@media (prefers-reduced-motion: reduce) { .rbx-pop { transition: none; } }
+/* ===== กล่อง Roblox: เล็กลง + สีตัวเลขราคา ===== */
+/* ===== กล่อง Roblox: ยาวลงอีกนิด ===== */
+.rbx { padding-top: 18px; padding-bottom: 22px; }
+.rbx output { margin: 6px 0; }
+.rbx-price { margin-top: 12px; padding-top: 10px; padding-bottom: 10px; }
+.rbx h2 { font-size: 14px; }
+.rbx h2 small { font-size: 11px; padding: 1px 8px; }
+.rbx output { margin-top: 0; font-size: 24px; }
+.rbx input { height: 26px; margin-top: 0; }
+.rbx input::-webkit-slider-runnable-track { height: 6px; }
+.rbx input::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; border-width: 3px; }
+.rbx-ends { font-size: 11px; }
+.rbx-price { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 6px; padding: 4px 14px; border-radius: 14px; text-align: left; }
+.rbx-price span { font-size: 12px; }
+.rbx-price b { font-size: 16px; color: #35314d; }
+.page .rbx p.rbx-hint { margin-top: 8px; font-size: 12px; }
+.page .rbx-pop p { padding: 8px 10px; border-radius: 16px; font-size: 12px; }
+.rbx.warn .rbx-pop { margin-top: 8px; }
+#rbx input::-webkit-slider-runnable-track {
+  background-image: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.5) 50%, transparent 65%),
+    linear-gradient(90deg, #8a5cf0, #ffd75e); }
+</style>
+</head>
+<style>
+/* ===== ลูกเล่นแถบลาก: เหรียญดาว + แสงวิ่ง + ประกาย ===== */
+.rbx input::-webkit-slider-runnable-track { height: 10px;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.3) 50%, transparent 65%) 0 0 / 70px 100%,
+    linear-gradient(90deg, #7b55f0, #ff9bd5, #ffd75e) 0 / var(--p) 100% no-repeat, rgba(0,0,0,.3);
+  animation: rbx-flow 4s linear infinite; }
+@keyframes rbx-flow { to { background-position: 70px 0, 0 0, 0 0; } }
+.rbx input::-webkit-slider-thumb { width: 35px; height: 35px; margin-top: -13px; border: 0; box-shadow: none;
+  background: url("robux.png") center / contain;
+  filter: drop-shadow(0 0 6px rgba(255,214,80,.9)); transition: transform .35s cubic-bezier(.34,1.7,.64,1); }
+.rbx input:active::-webkit-slider-thumb { transform: scale(1.3) rotate(72deg); box-shadow: none; }
+.rbx-star { position: absolute; z-index: 2; pointer-events: none; color: #ffe58a; font-size: 14px; text-shadow: 0 0 8px #ffd75e; }
+</style>
+<script>
+// ประกายดาวกระจายตอนลาก
+document.addEventListener('DOMContentLoaded', () => {
+  const range = document.getElementById('rbx-range'), box = document.getElementById('rbx');
+  let last = 0;
+  range.addEventListener('input', () => {
+    if (Date.now() - last < 90 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    last = Date.now();
+    const s = document.createElement('i');
+    s.className = 'rbx-star'; s.textContent = '✦';
+    s.style.left = range.offsetLeft + 8 + (range.offsetWidth - 30) * range.value / 5000 + 'px';
+    s.style.top = range.offsetTop + 2 + 'px';
+    box.append(s);
+    s.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.random() * 40 - 20}px,-34px) rotate(180deg) scale(.3)`, opacity: 0 }],
+      { duration: 700, easing: 'ease-out' }).onfinish = () => s.remove();
+  });
+});
+</script>
+<body>
+<nav class="glass" id="menu">
+  <span class="logo">MyBrand</span>
+  <button class="burger" type="button" aria-label="เมนู"><span></span><span></span><span></span></button>
+  <button id="lang" type="button" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>EN</span></button>
+  <div class="tabs">
+    <button type="button" class="active" data-page="home">หน้าแรก</button>
+    <button type="button" data-page="cart">ตะกร้า</button>
+    <button type="button" data-page="orders">ออเดอร์</button>
+    <button type="button" data-page="about">เกี่ยวกับเรา</button>
+    <button type="button" data-page="benefits">สิทธิประโยชน์</button>
+    <button type="button" data-page="faq">คำถามที่พบบ่อย</button>
+    <button type="button" data-page="contact">ติดต่อเรา</button>
+  </div>
+  <button class="signin" type="button">เข้าสู่ระบบ</button>
+</nav>
+
+<main class="page show" id="home">
+  <p id="who"></p>
+<h1 class="hello">ยินดีต้อนรับสู่ MyBrand</h1>
+  <section class="total" id="total">
+    <small>ยอดใช้จ่ายรวมของสมาชิกทุกคน</small>
+    <b id="total-num" translate="no">฿0</b>
+    <span>ซื้อสินค้าผ่าน MyBrand แล้ว</span>
+  </section>
+  <!-- ===== กล่องค้นหาชื่อ Roblox ===== -->
+<style>
+.rbu { max-width: 380px; margin: 16px auto 0; padding: 18px 16px; border-radius: 28px;
+  background: radial-gradient(75% 30% at 50% 0%, rgba(255,255,255,.26), transparent), linear-gradient(160deg, rgba(122,100,190,.5), rgba(56,55,68,.82));
+  border: 1px solid rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 16px 36px rgba(15,10,35,.45); }
+.rbu [hidden] { display: none; }
+.rbu h2 { margin: 0 0 12px; font-size: 16px; font-weight: 500; }
+.rbu-bar { display: flex; gap: 6px; padding: 5px; border-radius: 99px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.2); transition: .35s; }
+.rbu-bar:focus-within { border-color: #d9ccff; box-shadow: 0 0 20px rgba(170,140,255,.5); }
+.rbu-bar input { flex: 1; min-width: 0; padding: 0 12px; border: 0; outline: 0; background: none; color: #fff; font: 15px Prompt, sans-serif; }
+.rbu-bar button { flex-shrink: 0; width: 42px; height: 42px; padding: 10px; border-radius: 50%; cursor: pointer; color: #fff;
+  border: 1px solid rgba(255,255,255,.4); background: linear-gradient(135deg, #6a3df0, #a77bff); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+.rbu-bar button:active { transform: scale(.9); }
+.rbu-bar button:disabled { opacity: .5; }
+.rbu-bar svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.page .rbu .rbu-msg { margin: 10px 0 0; font-size: 13px; color: #ffc2cc; }
+.page .rbu .rbu-msg:empty { display: none; }
+.rbu-load { width: 30px; height: 30px; margin: 14px auto 0; border-radius: 50%; border: 3px solid rgba(255,255,255,.18); border-top-color: #d9ccff; animation: rbu-spin .7s linear infinite; }
+.rbu-user { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 12px; text-align: left; border-radius: 24px;
+  color: #35314d; background: linear-gradient(160deg, #fff, #d9d2f0); box-shadow: 0 10px 26px rgba(160,130,255,.4);
+  animation: rbu-in .55s cubic-bezier(.34,1.45,.64,1); }
+.rbu-pic { position: relative; flex-shrink: 0; width: 72px; height: 72px; padding: 3px; border-radius: 50%; overflow: hidden; }
+.rbu-pic::before { content: ""; position: absolute; inset: -20%; background: conic-gradient(#ffc2d9, #ffd75e, #bfe6ff, #8a5cf0, #ffc2d9); animation: rbu-spin 3s linear infinite; }
+.rbu-pic img { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #3d3a55; }
+.rbu-who { min-width: 0; overflow-wrap: anywhere; }
+.rbu-who b { display: block; font-size: 17px; font-weight: 500; }
+.rbu-who small { display: block; font-size: 13px; color: #6a648c; }
+.rbu-who span { display: inline-block; margin-top: 4px; padding: 1px 10px; border-radius: 99px; font-size: 12px; color: #1f7a4a; background: rgba(60,200,120,.18); }
+@keyframes rbu-spin { to { transform: rotate(360deg); } }
+@keyframes rbu-in { from { opacity: 0; transform: translateY(20px) scale(.9); } }
+</style>
+<section class="rbu">
+  <h2>ค้นหาบัญชี Roblox</h2>
+  <div class="rbu-bar">
+    <input id="rbu-name" placeholder="ชื่อผู้ใช้ Roblox" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <button id="rbu-go" type="button" aria-label="ค้นหา"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  </div>
+  <div class="rbu-load" id="rbu-load" hidden></div>
+  <p class="rbu-msg" id="rbu-msg" role="status"></p>
+  <div class="rbu-user" id="rbu-user" hidden>
+    <div class="rbu-pic"><img id="rbu-img" alt=""></div>
+    <div class="rbu-who"><b id="rbu-display" translate="no"></b><small id="rbu-user-name" translate="no"></small><span>✓ พบบัญชีแล้ว</span></div>
+  </div>
+</section>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let turn = 0;
+  const reset = () => { turn++; $('rbu-user').hidden = $('rbu-load').hidden = true; $('rbu-msg').textContent = ''; $('rbu-go').disabled = false; };
+  async function find() {
+    const name = $('rbu-name').value.trim().replace(/^@/, '');
+    reset();
+    if (!name) return;
+    const mine = turn;
+    $('rbu-load').hidden = false;
+    $('rbu-go').disabled = true;
+    try {
+      const res = await fetch('https://yellow-recipe-10de.wiltxee.workers.dev/?u=' + encodeURIComponent(name));
+      const data = await res.json();
+      if (mine !== turn) return; // พิมพ์ชื่อใหม่ไปแล้ว ทิ้งผลเก่า
+      if (data.error) throw new Error();
+      if (!data.found) $('rbu-msg').textContent = 'ไม่พบชื่อนี้';
+      else {
+        $('rbu-display').textContent = data.displayName;
+        $('rbu-user-name').textContent = '@' + data.name;
+        document.querySelector('.rbu-who span').textContent = data.verified === true ? '✓ ยืนยันอีเมลเรียบร้อย' : data.verified === false ? 'ไม่พบการยืนยันอีเมล' : 'ไม่สามารถตรวจสอบการยืนยันได้';
+        document.querySelector('.rbu-who span').style.cssText = data.verified === true ? '' : data.verified === false ? 'color:#d6293a; background:rgba(255,77,94,.2)' : 'color:#a86400; background:rgba(255,180,0,.2)';
+        $('rbu-img').parentElement.hidden = !data.image;
+        if (data.image) $('rbu-img').src = data.image;
+        $('rbu-user').hidden = false;
+      }
+    } catch (e) {
+      if (mine !== turn) return;
+      $('rbu-msg').textContent = 'ค้นหาไม่สำเร็จ ลองใหม่อีกครั้ง';
+    }
+    $('rbu-load').hidden = true;
+    $('rbu-go').disabled = false;
+  }
+  $('rbu-go').onclick = find;
+  $('rbu-name').oninput = reset;
+  $('rbu-name').onkeydown = e => { if (e.key === 'Enter') find(); };
+})();
+</script>
+
+  <section class="rbx" id="rbx">
+    <h2><span>จำนวน Robux</span> <small><span>เรท</span> <span id="rbx-rate" translate="no">3.5</span></small></h2>
+    <output id="rbx-num" for="rbx-range" translate="no">0</output>
+    <input id="rbx-range" type="range" min="0" max="5000" step="1" value="0" aria-label="จำนวน Robux">
+    <div class="rbx-ends" translate="no"><span>0</span><span>5,000</span></div>
+    <div class="rbx-price"><span>ราคาเมื่อคำนวณ</span><b id="rbx-price" translate="no">฿0</b></div>
+    <p class="rbx-hint">ลากแถบเพื่อเลือกจำนวน</p>
+    <button class="pay-ok" id="pay-ok" type="button" disabled>ยืนยันจำนวนนี้</button>
+    <div class="rbx-pop" role="status"><div><p>⚠️ <span>ตรวจสอบให้แน่ใจว่าบัญชีของคุณสามารถรับในจำนวนเท่านี้ได้</span></p></div></div>
+  </section>
+
+  <!-- กล่อง 3: ชำระเงิน ขึ้นหลังกดยืนยัน -->
+  <section class="paybox" id="paybox" hidden>
+    <div id="pay-items"></div>
+    <div><small>ยอดชำระรวม</small><b id="pay-total" translate="no">฿0</b></div>
+    <button id="pay-qr" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM20 14h1M14 20h1"/></svg>
+      <span id="pay-label">ยืนยันออเดอร์</span>
+    </button>
+    <p id="pay-note"></p>
+  </section>
+  
+</main>
+    <dialog class="payui" id="pay-pop" aria-label="ชำระเงิน">
+    <section id="pay-info">
+      <button id="pay-close" type="button" aria-label="ปิด">✕</button>
+      <h3>สแกนจ่าย <span id="pay-amount" translate="no"></span></h3>
+      <span id="pay-code"></span>
+      <p>QR พร้อมเพย์ หรือโอนเข้าช่องทางด้านล่าง</p>
+      <span class="pay-box"><b>K PLUS</b><span id="num-bank" translate="no"></span><button type="button" data-copy="account">คัดลอก</button></span>
+      <span class="pay-box"><b>TrueMoney Wallet</b><span id="num-wallet" translate="no"></span><button type="button" data-copy="wallet">คัดลอก</button></span>
+      <label class="slip-drop">แนบรูปสลิปหลังโอน
+      <input id="slip-file" type="file" accept="image/jpeg,image/png">
+      <span id="slip-name">แตะเพื่อเลือกรูปสลิป</span></label>
+      <button id="slip-go" type="button" disabled>ตรวจสลิป</button>
+      <p id="slip-msg" role="status"></p>
+    </section>
+    </dialog>
+  <!-- ป๊อปอัพใส่อีเมลก่อนยืนยันออเดอร์ -->
+  <dialog class="payui" id="mail-pop" aria-labelledby="mail-title">
+    <form id="mail-form" novalidate>
+      <button id="mail-close" type="button" aria-label="ปิด">✕</button>
+      <h3 id="mail-title">ยืนยันออเดอร์</h3>
+      <label for="pay-email">อีเมลสำหรับรับเลขออเดอร์ (จำเป็น)</label>
+      <input id="pay-email" type="email" required autocomplete="email" placeholder="name@example.com">
+      <p id="mail-msg" role="status"></p>
+      <button id="mail-ok" type="submit" disabled>ยืนยัน</button>
+    </form>
+  </dialog>
+<main class="page" id="about"><h1>เกี่ยวกับเรา</h1><p>ใส่เรื่องราวของคุณตรงนี้</p></main>
+<main class="page" id="features"><h1>จุดเด่น</h1><p>ใส่จุดเด่นตรงนี้</p></main>
+<main class="page" id="benefits"><h1>สิทธิประโยชน์</h1><p>ใส่สิทธิประโยชน์ตรงนี้</p></main>
+<main class="page" id="faq"><h1>คำถามที่พบบ่อย</h1><p>ใส่คำถามที่พบบ่อยตรงนี้</p></main>
+<main class="page" id="contact"><h1>ติดต่อเรา</h1><p>ใส่ช่องทางติดต่อตรงนี้</p></main>
+
+<main class="page" id="shop"><h1>รายการสินค้า</h1><div class="chips" id="chips"></div><div class="goods" id="shop-goods"></div></main>
+<main class="page" id="cart"><h1>ตะกร้า</h1><div id="cart-list"></div></main>
+<main class="page" id="orders"><h1>ออเดอร์ของฉัน</h1><div id="order-list"></div></main>
+<main class="page" id="wallet">
+  <h1>กระเป๋าเงิน</h1>
+  <div class="w-card">
+    <small>ยอดเงินคงเหลือ</small>
+    <div class="w-money"><span id="w-bal">฿0.00</span>
+      <button id="w-eye" type="button" aria-label="ซ่อนหรือแสดงยอด"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <span class="w-brand">MyBrand Pay</span>
+  </div>
+  <div class="w-acts">
+    <button type="button" data-w="top"><i>＋</i>เติมเงิน</button>
+  </div>
+  <div class="w-box" id="w-log"><b>ประวัติรายการ</b><div id="tx-list"><p>ยังไม่มีรายการ</p></div></div>
+</main>
+<main class="page" id="topup">
+  <header class="sh">
+    <div class="sh-in">
+      <button id="sh-back" type="button" aria-label="กลับ">‹</button>
+      <div class="sh-big"><small>ยอดเงินคงเหลือ</small><b>฿0.00</b></div>
+      <h2>เติมเงิน</h2>
+    </div>
+  </header>
+  <div class="w-box"><b>ช่องทางชำระเงิน</b>
+    <label class="pay"><input type="radio" name="pay" checked> พร้อมเพย์</label>
+    <label class="pay"><input type="radio" name="pay"> TrueMoney Wallet</label>
+  </div>
+  <div class="w-box">
+    <b>เติมเงินด่วน</b>
+    <div class="w-grid"><button type="button">50</button><button type="button">100</button><button type="button">300</button><button type="button">500</button><button type="button">1000</button><button type="button">2000</button></div>
+    <input id="w-amt" type="number" min="1" inputmode="numeric" placeholder="ระบุจำนวนเงิน (บาท)">
+    <button id="w-go" type="button">ดำเนินการเติมเงิน</button>
+    <p id="w-msg"></p>
+  </div>
+  <div class="w-box"><b>ขั้นตอน</b><p>1. เลือกช่องทางชำระเงิน</p><p>2. เลือกหรือกรอกจำนวนเงิน</p><p>3. กดดำเนินการเติมเงิน</p></div>
+</main>
+<main class="page" id="profile">
+  <div id="guest-box"><h1>เข้าร่วมกับเรา</h1>
+  <div class="buttons">
+    <button class="btn" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>สมัครสมาชิก</button>
+    <button class="btn" type="button"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/></svg>เข้าสู่ระบบ</button>
+  </div>
+  </div>
+  <div class="pcard">
+    <div class="avatar-wrap">
+      <div class="avatar"><img id="p-img" alt="รูปโปรไฟล์" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></div>
+      <button id="p-pencil" type="button" aria-label="เปลี่ยนรูปโปรไฟล์" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button>
+    </div>
+    <dl>
+      <div><dt>ชื่อผู้ใช้</dt><dd id="p-name">-</dd></div>
+      <div><dt>อีเมล</dt><dd id="p-email">-</dd></div>
+      <div class="pw-row"><dt>รหัสผ่าน</dt><dd class="blur" aria-label="ซ่อนไว้">••••••••••</dd>
+        <button id="p-pwedit" type="button" aria-label="เปลี่ยนรหัสผ่าน" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button></div>
+      <div><dt>เบอร์โทร</dt><dd>-</dd></div>
+    </dl>
+    <div class="p-actions">
+      <button class="out" id="p-edit" type="button">แก้ไขข้อมูล</button>
+      <button class="out" id="p-out" type="button">ออกจากระบบ</button>
+    </div>
+  </div>
+</main>
+<main class="page" id="alerts"><h1>การแจ้งเตือน</h1><div id="news-list"></div></main>
+<nav class="dock" id="dock" hidden>
+  <svg class="hump" viewBox="0 0 92 24" aria-hidden="true">
+    <path class="fill" d="M0 17C18 17 22 5 46 5S74 17 92 17V21H0Z"/>
+    <path class="rim" d="M0 17.5C18 17.5 22 5 46 5S74 17.5 92 17.5"/>
+  </svg>
+  <button type="button" data-page="home" aria-label="บ้าน" class="on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span></button>
+  <button type="button" data-page="shop" aria-label="รายการสินค้า"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 10V7a3 3 0 016 0v3"/></svg></span></button>
+  <button type="button" data-page="wallet" aria-label="กระเป๋าเงิน"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 9V7a3 3 0 013-3h11M16 13h2"/></svg></span></button>
+  <button type="button" data-page="profile" aria-label="ผู้ใช้"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></span></button>
+  <button type="button" data-page="alerts" aria-label="กระดิ่ง"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 22h4"/></svg></span></button>
+</nav>
+<script>
+const menu = document.getElementById('menu');
+menu.querySelector('.burger').onclick = () => menu.classList.toggle('open');
+
+// กดแท็บแล้วสลับหน้า
+menu.querySelectorAll('.tabs button').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelector('.tabs .active').classList.remove('active');
+    document.querySelector('.page.show').classList.remove('show');
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.page).classList.add('show');
+    menu.classList.remove('open');
+  };
+});
+</script>
+<div class="modal" id="modal" hidden>
+  <form class="card" id="form" novalidate>
+    <h2 id="title">เข้าสู่ระบบ</h2>
+    <input class="su" id="username" placeholder="ชื่อผู้ใช้ (A-Z, 1-9)" autocomplete="username">
+    <ul class="tip" id="user-tip"></ul>
+    <input class="li" id="who-in" placeholder="ชื่อผู้ใช้ หรือ อีเมล" autocomplete="username">
+    <input id="password" type="password" placeholder="รหัสผ่าน" required>
+    <p class="forgot-row" id="forgot-row">หากลืม <button id="forgot" type="button">รหัสผ่าน</button></p>
+    <ul class="tip" id="pass-tip"></ul>
+    <input class="su" id="confirm" type="password" placeholder="ยืนยันรหัสผ่าน" autocomplete="new-password">
+    <ul class="tip" id="confirm-tip"></ul>
+    <input class="su" id="email" type="email" placeholder="อีเมล" autocomplete="email">
+    <ul class="tip" id="email-tip"></ul>
+    <label class="su terms"><input id="agree" type="checkbox"> ฉันยอมรับเงื่อนไขการใช้งานทั่วไป</label>
+    <p id="msg"></p>
+    <button id="submit" type="submit">ยืนยัน</button>
+    <div id="su-links" hidden>
+      <button id="go-login" type="button">หากมีบัญชีแล้ว</button>
+      <button id="go-forgot" type="button">หากลืมรหัสผ่าน</button>
+    </div>
+    <div id="li-links" hidden>ยังไม่มีบัญชี? <button id="go-signup" type="button">สมัครสมาชิก</button></div>
+    <button id="close" type="button" aria-label="ปิด">✕</button>
+  </form>
+</div>
+
+<div class="modal" id="pop" hidden>
+  <div class="card" role="dialog" aria-modal="true">
+    <button id="pop-x" class="x" type="button" aria-label="ปิด">✕</button>
+    <span id="pop-type" class="badge"></span>
+    <img id="pop-img" alt="" hidden>
+    <h2 id="pop-title" translate="no"></h2>
+    <p id="pop-body" translate="no"></p>
+    <button id="pop-hour" type="button">ปิด 1 ชั่วโมง</button>
+  </div>
+</div>
+<div class="modal" id="item" hidden>
+  <div class="card" role="dialog" aria-modal="true">
+    <img id="i-img" alt="">
+    <div class="field"><small>ชื่อสินค้า</small><h2 id="i-name" translate="no"></h2></div>
+    <div class="field"><small>ราคา</small><p id="i-price"></p></div>
+    <div class="field"><small>รายละเอียด</small><p id="i-desc" translate="no"></p></div>
+    <p id="i-msg"></p>
+    <div class="qty">
+      <button id="q-plus" type="button" aria-label="เพิ่ม">+</button>
+      <span id="q-num">1</span>
+      <button id="q-minus" type="button" aria-label="ลด">−</button>
+    </div>
+    <button id="i-add" type="button">ใส่ตะกร้า</button>
+    <button id="i-buy" type="button">ซื้อเลย</button>
+    <button id="i-close" class="x" type="button" aria-label="ปิด">✕</button>
+  </div>
+</div>
+
+<div class="modal" id="ask" hidden>
+  <div class="card" role="dialog" aria-modal="true">
+    <h2>ยืนยันการสั่งซื้อ</h2>
+    <p id="ask-list" translate="no"></p>
+    <b id="ask-total"></b>
+    <button id="ask-ok" type="button">ยืนยันซื้อ</button>
+    <button id="ask-no" type="button">ยกเลิก</button>
+  </div>
+</div>
+
+<div class="modal" id="done" hidden>
+  <div class="done-in" role="dialog" aria-modal="true">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="done-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a99fd0"/><stop offset="1" stop-color="#665f92"/></linearGradient></defs><circle cx="50" cy="50" r="46"/><path pathLength="100" d="M28 51l15 15 30-32"/></svg>
+    <h2>สั่งซื้อสำเร็จ!</h2>
+    <div id="done-card"></div>
+    <button id="done-go" type="button">ดูออเดอร์</button>
+    <p class="done-hint">แตะพื้นที่ว่างเพื่อปิด</p>
+  </div>
+</div>
+
+<div class="modal" id="verify" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="v-title">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg>
+    <h2 id="v-title">ยืนยันอีเมลของคุณ</h2>
+    <p>กรุณากดลิงก์ยืนยันในอีเมล<br><span id="v-email"></span></p>
+    <p><small>หากไม่พบ ลองตรวจในกล่องอีเมลขยะ (สแปม) ด้วยนะคะ<br>เมื่อยืนยันแล้ว หน้านี้จะเข้าสู่ระบบให้อัตโนมัติ</small></p>
+    <p id="v-msg"></p>
+    <button id="v-resend" type="button">ส่งอีเมลอีกครั้ง</button>
+    <button id="v-change" type="button">ใส่อีเมลผิด? เปลี่ยนอีเมล</button>
+      <button id="v-logout" type="button">ออกจากระบบ / ใช้บัญชีอื่น</button>
+  </div>
+</div>
+
+<div class="modal" id="chmail" hidden>
+  <form class="card" id="ce-form" novalidate>
+    <h2>เปลี่ยนอีเมล</h2>
+    <input id="ce-email" type="email" placeholder="อีเมลใหม่" autocomplete="email">
+    <input id="ce-pass" type="password" placeholder="รหัสผ่านที่ใช้สมัคร" autocomplete="current-password">
+    <p id="ce-msg" style="margin:0;text-align:center;font-size:14px;min-height:20px"></p>
+    <button id="ce-save" type="submit">บันทึกและส่งลิงก์ยืนยัน</button>
+    <button id="ce-cancel" type="button">ย้อนกลับ</button>
+  </form>
+</div>
+
+<div class="modal" id="edit" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="e-title">
+    <h2 id="e-title">รูปโปรไฟล์</h2>
+    <button id="e-album" type="button">เลือกจากอัลบั้ม</button>
+    <button id="e-camera" type="button">ถ่ายภาพ</button>
+    <video id="e-video" playsinline muted hidden></video>
+    <button id="e-shot" type="button" hidden>กดถ่าย</button>
+    <button id="e-del" type="button" hidden>ลบรูปภาพ</button>
+    <p id="e-msg" style="margin:0;text-align:center;font-size:14px;min-height:20px"></p>
+    <button id="e-close" type="button">ปิด</button>
+    <input id="f-album" type="file" accept="image/*" hidden>
+  </div>
+</div>
+
+<div class="modal" id="pwbox" hidden>
+  <form class="card" id="pwform" novalidate>
+    <h2>เปลี่ยนรหัสผ่าน</h2>
+    <input id="pw-old" type="password" placeholder="รหัสผ่านเดิม" autocomplete="current-password" required>
+    <input id="pw-new" type="password" placeholder="รหัสผ่านใหม่" autocomplete="new-password" required>
+    <ul class="tip" id="pw-tip"></ul>
+    <input id="pw-again" type="password" placeholder="ยืนยันรหัสผ่านใหม่" autocomplete="new-password" required>
+    <ul class="tip" id="pw-tip2"></ul>
+    <p id="pw-msg" style="margin:0;text-align:center;font-size:14px;min-height:20px"></p>
+    <button id="pw-save" type="submit">บันทึก</button>
+    <button id="pw-close" type="button">ปิด</button>
+  </form>
+</div>
+
+<script>
+// ===== คำนวณราคา Roblox: จำนวน ÷ เรท ปัดขึ้นเสมอ =====
+(() => {
+  const $ = id => document.getElementById(id);
+  let rate = 3.5;
+  function calc() {
+    const n = +$('rbx-range').value;
+    $('rbx-rate').textContent = rate;
+    $('rbx-num').textContent = n.toLocaleString('en-US');
+    // ลบ 1e-9 กันทศนิยมเพี้ยนของคอมพิวเตอร์ เช่น 33 ÷ 3.3 ได้ 10.000000000000002
+    $('rbx-price').textContent = '฿' + Math.max(0, Math.ceil(n / rate - 1e-9)).toLocaleString('en-US');
+    $('rbx').style.setProperty('--p', n / 50 + '%');
+    $('rbx').classList.toggle('warn', n >= 500);
+  }
+  $('rbx-range').addEventListener('input', calc);
+  addEventListener('rate', e => { if (e.detail > 0) { rate = e.detail; calc(); } });
+  calc();
+})();
+</script>
+<script>
+// ===== สลับภาษา ไทย / อังกฤษ =====
+(() => {
+  const EN = new Map(`หน้าแรก§Home
+เกี่ยวกับเรา§About Us
+จุดเด่น§Features
+สิทธิประโยชน์§Benefits
+คำถามที่พบบ่อย§FAQ
+ติดต่อเรา§Contact
+สมัครสมาชิก§Sign Up
+ยินดีต้อนรับสู่ MyBrand§Welcome to MyBrand
+ยอดเงินคงเหลือ§Available balance
+ซ่อนหรือแสดงยอด§Show or hide balance
+เติมเงิน§Top up
+ประวัติรายการ§Transaction history
+ยังไม่มีรายการ§No transactions yet
+กลับ§Back
+ช่องทางชำระเงิน§Payment method
+พร้อมเพย์§PromptPay
+เติมเงินด่วน§Quick top-up
+ระบุจำนวนเงิน (บาท)§Enter amount (THB)
+ดำเนินการเติมเงิน§Continue top-up
+ขั้นตอน§How it works
+1. เลือกช่องทางชำระเงิน§1. Choose a payment method
+2. เลือกหรือกรอกจำนวนเงิน§2. Pick or enter an amount
+3. กดดำเนินการเติมเงิน§3. Tap continue top-up
+เข้าร่วมกับเรา§Join us
+หากมีบัญชีแล้ว§I have an account
+หากลืมรหัสผ่าน§Forgot password
+ปิด 1 ชั่วโมง§Hide for 1 hour
+เพิ่ม§Increase
+ลด§Decrease
+ซื้อเลย§Buy now
+สวัสดี§Hello
+ไม่พบสินค้า§Product not found
+ยังไม่มีออเดอร์§No orders yet
+เลขออเดอร์§Order no.
+รหัสธุรกรรม§Transaction ID
+เวลา§Time
+จำนวน§Quantity
+คัดลอก§Copy
+คัดลอกแล้ว§Copied
+กดค้างเพื่อคัดลอก§Hold to copy
+โหลดรหัสไม่ได้§Could not load code
+กำลังซื้อ...§Processing...
+ซื้อสำเร็จ§Purchase complete
+ซื้อไม่สำเร็จ ลองใหม่อีกครั้ง§Purchase failed. Try again.
+เกินจำนวนที่มีในสต็อก§Not enough stock
+ทั้งหมด§All
+ระบบเติมเงินยังไม่เปิดใช้งาน§Top-up is not available yet
+กรุณาระบุจำนวนเงิน§Please enter an amount
+เมนูนี้ยังไม่เปิดใช้งาน§This menu is not available yet
+เงินเข้า§Money in
+โหลดสินค้าไม่ได้§Could not load products
+ประกาศ§Announcement
+ข่าวสาร§News
+โปรโมชั่น§Promotion
+กรุณากรอกข้อมูลให้ครบ§Please fill in all fields
+กรุณายอมรับเงื่อนไขการใช้งาน§Please accept the terms of use
+เชื่อมต่ออินเทอร์เน็ตไม่ได้§No internet connection
+เมนู§Menu
+ใส่เรื่องราวของคุณตรงนี้§Add your story here
+ใส่จุดเด่นตรงนี้§Add your highlights here
+ใส่สิทธิประโยชน์ตรงนี้§Add your benefits here
+ใส่คำถามที่พบบ่อยตรงนี้§Add frequently asked questions here
+ใส่ช่องทางติดต่อตรงนี้§Add your contact details here
+ตะกร้า§Cart
+ออเดอร์§Orders
+สั่งซื้อสำเร็จ!§Order complete!
+ดูออเดอร์§View orders
+แตะพื้นที่ว่างเพื่อปิด§Tap empty space to close
+ยอดใช้จ่ายรวมของสมาชิกทุกคน§Total spent by all members
+ซื้อสินค้าผ่าน MyBrand แล้ว§Spent on MyBrand purchases
+ออเดอร์ของฉัน§My orders
+ยืนยันการสั่งซื้อ§Confirm your order
+ยืนยันซื้อ§Confirm purchase
+ยกเลิก§Cancel
+ยังไม่มีสินค้าในตะกร้า§Your cart is empty
+เข้าสู่ระบบเพื่อดูตะกร้า§Log in to see your cart
+จำนวนสินค้า§Items
+ยอดเงินในกระเป๋า§Wallet balance
+ยอดรวม§Total
+ยอดเงินไม่พอ§Not enough balance
+จำนวนเกินสต็อก กรุณาปรับก่อนซื้อ§Over stock. Please adjust first.
+ซื้อทั้งหมด§Buy all
+ไปเติมเงิน§Top up
+ไปเลือกซื้อสินค้า§Browse products
+เข้าสู่ระบบ§Log in
+ใส่ตะกร้า§Add to cart
+ชื่อสินค้า§Product name
+ราคา§Price
+รายละเอียด§Details
+รายการสินค้า§Products
+สินค้าหมด§Out of stock
+ลบ§Remove
+กระเป๋าเงิน§Wallet
+ใส่ข้อมูลกระเป๋าเงินตรงนี้§Add wallet details here
+รูปโปรไฟล์§Profile photo
+เปลี่ยนรูปโปรไฟล์§Change profile photo
+ชื่อผู้ใช้§Username
+อีเมล§Email
+รหัสผ่าน§Password
+ซ่อนไว้§Hidden
+เปลี่ยนรหัสผ่าน§Change password
+เบอร์โทร§Phone
+แก้ไขข้อมูล§Edit profile
+เสร็จสิ้น§Done
+ออกจากระบบ§Log out
+การแจ้งเตือน§Notifications
+ยังไม่มีการแจ้งเตือน§No notifications yet
+บ้าน§Home
+ผู้ใช้§Profile
+กระดิ่ง§Alerts
+ชื่อผู้ใช้ (A-Z, 1-9)§Username (A-Z, 1-9)
+ชื่อผู้ใช้ หรือ อีเมล§Username or email
+หากลืม§Forgot your
+ยืนยันรหัสผ่าน§Confirm password
+ฉันยอมรับเงื่อนไขการใช้งานทั่วไป§I accept the terms of use
+ยืนยัน§Submit
+ปิด§Close
+ยืนยันอีเมลของคุณ§Verify your email
+เปลี่ยนอีเมล§Change email
+อีเมลใหม่§New email
+รหัสผ่านที่ใช้สมัคร§Your account password
+บันทึกและส่งลิงก์ยืนยัน§Save and send link
+ย้อนกลับ§Go back
+กรุณาใส่อีเมลที่ต่างจากเดิม§Enter a different email
+รหัสผ่านไม่ถูกต้อง§Incorrect password
+กรุณากดลิงก์ยืนยันในอีเมล§Please open the verification link sent to
+หากไม่พบ ลองตรวจในกล่องอีเมลขยะ (สแปม) ด้วยนะคะ§Not there? Check your spam folder.
+เมื่อยืนยันแล้ว หน้านี้จะเข้าสู่ระบบให้อัตโนมัติ§This page will sign you in once verified.
+ส่งอีเมลอีกครั้ง§Resend email
+ออกจากระบบ / ใช้บัญชีอื่น§Log out / use another account
+เลือกจากอัลบั้ม§Choose from album
+ถ่ายภาพ§Take a photo
+กดถ่าย§Capture
+ลบรูปภาพ§Remove photo
+รหัสผ่านเดิม§Current password
+รหัสผ่านใหม่§New password
+ยืนยันรหัสผ่านใหม่§Confirm new password
+บันทึก§Save
+ใช้ได้แค่ A-Z และตัวเลข 1-9§Only A-Z and digits 1-9
+ยาว 3-20 ตัวอักษร§3-20 characters
+ไม่มีคำไม่สุภาพ§No offensive words
+A-Z และ a-z§A-Z and a-z
+ตัวเลข 1-9§A digit 1-9
+รหัสผ่านต้องมี 7-20 ตัวอักษร§7-20 characters
+ภาษาอังกฤษเท่านั้น ไม่เว้นวรรค§English characters only, no spaces
+! @ # $ % ^ & * ( ) _ + - = [ ] { } | ; : , . ? / ~ (มีหรือไม่มีก็ได้)§! @ # $ % ^ & * ( ) _ + - = [ ] { } | ; : , . ? / ~ (optional)
+รหัสผ่านตรงกัน§Passwords match
+รหัสผ่านไม่ตรงกัน§Passwords do not match
+รูปแบบอีเมลถูกต้อง§Valid email format
+รูปแบบอีเมลไม่ถูกต้อง§Invalid email format
+กำลังเปิดกล้อง...§Opening camera...
+เปิดกล้องไม่ได้ ให้กดอนุญาตกล้อง หรือลองเปิดเว็บใน Chrome§Cannot open camera. Allow access or try Chrome.
+กำลังบันทึก...§Saving...
+บันทึกไม่ได้ ตรวจ Rules ของ Firestore§Could not save. Check Firestore Rules.
+ไม่สำเร็จ ลองรูปอื่นหรือลองใหม่§Failed. Try another photo or retry.
+เปลี่ยนรูปแล้ว§Photo updated
+ลบรูปแล้ว§Photo removed
+รหัสผ่านใหม่ยังไม่ตรงเงื่อนไข§New password does not meet the rules
+รหัสผ่านสองช่องไม่ตรงกัน§Passwords do not match
+รหัสใหม่ต้องไม่ซ้ำรหัสเดิม§New password must differ from the old one
+เปลี่ยนรหัสผ่านแล้ว§Password changed
+รหัสผ่านเดิมไม่ถูกต้อง§Current password is incorrect
+ลองบ่อยเกินไป กรุณารอสักครู่§Too many attempts. Please wait.
+เปลี่ยนรหัสไม่สำเร็จ ลองใหม่อีกครั้ง§Could not change password. Try again.
+ส่งอีเมลยืนยันแล้ว§Verification email sent
+ส่งบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่§Too many requests. Please wait and retry.
+ส่งอีเมลไม่สำเร็จ ลองกดส่งอีกครั้ง§Could not send email. Try again.
+อีเมลนี้สมัครแล้ว§This email is already registered
+ชื่อผู้ใช้/อีเมล หรือรหัสผ่านไม่ถูกต้อง§Incorrect username/email or password
+ยังไม่ได้เปิด Email/Password ใน Firebase§Email/Password is not enabled in Firebase
+ตรวจ Rules ของ Firestore อีกครั้ง§Check Firestore Rules
+ชื่อผู้ใช้ยังไม่ตรงเงื่อนไข§Username does not meet the rules
+รหัสผ่านยังไม่ตรงเงื่อนไข§Password does not meet the rules
+ใช้ได้เฉพาะอีเมล @gmail.com§Only @gmail.com addresses are allowed
+ชื่อผู้ใช้นี้มีคนใช้แล้ว§Username is taken
+Firebase ยังโหลดไม่ได้§Firebase has not loaded
+กรอกชื่อผู้ใช้หรืออีเมลก่อน แล้วกดอีกครั้ง§Enter your username or email, then tap again
+หากมีบัญชีนี้ ระบบส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว (ดูในสแปมด้วย)§If the account exists, a reset link was emailed (check spam)
+กำลังส่ง...§Sending...
+ส่งไม่สำเร็จ ตรวจสอบอีเมลและอินเทอร์เน็ต§Send failed. Check email and internet.
+กำลังตรวจสอบ...§Checking...
+จำนวน Roblox§Roblox amount
+เรท§Rate
+ราคาคิดให้แล้วเท่านี้§Your calculated price
+ลากแถบเพื่อเลือกจำนวน§Drag the slider to choose an amount
+ตรวจสอบให้แน่ใจว่าบัญชีของคุณสามารถรับจำนวนที่คุณต้องการได้§Make sure your account can receive it
+ยืนยันจำนวนนี้§Confirm this amount
+ยืนยันแล้ว§Confirmed
+ยืนยันออเดอร์§Confirm order
+ชำระเงินด้วย QR§Pay with QR
+สินค้า§Item
+บัญชี Roblox§Roblox account
+เติม Robux§Robux top-up
+อีเมลสำหรับรับเลขออเดอร์ (จำเป็น)§Email for your order number (required)
+กรุณากรอกอีเมลให้ถูกต้อง§Please enter a valid email
+กรุณาใส่ชื่อ Roblox แล้วกดค้นหา ก่อนยืนยันออเดอร์§Enter your Roblox username and search before confirming`.split(/\r?\n/).map(l => l.split('§')));
+  const PRE = [['สวัสดี ', 'Hello '], ['โหลด Firebase ไม่ได้: ', 'Could not load Firebase: '], ['ผิดพลาด: ', 'Error: ']];
+  const done = new WeakMap(); // จำข้อความไทยเดิมไว้สลับกลับ
+  let lang = 'th';
+  try { lang = localStorage.getItem('lang') || 'th'; } catch (e) {}
+  const RX = [
+    [/^เหลือ (\d+)$/, '$1 left'],
+    [/^(\d+) ชิ้น$/, '$1 pcs'],
+    [/^ซื้อ (\d+) ชิ้น$/, 'Bought $1'],
+    [/^ชำระเงินแล้ว · (.+)$/, 'Paid · $1'],
+    [/^(฿[\d,.]+) · (.+)$/, (m, price, rest) => price + ' · ' + toEn(rest)],
+    [/^และอีก (\d+) รายการ ดูได้ในออเดอร์$/, 'and $1 more in your orders'],
+    [/^ใส่ตะกร้าแล้ว \((\d+)\)$/, 'Added to cart ($1)'],
+    [/^(.+): ยังไม่เปิดขาย$/, '$1: not on sale yet'],
+    [/^(.+): สินค้าไม่พอ \(ซื้อได้ครั้งละไม่เกิน 10\)$/, '$1: not enough stock (max 10 per purchase)']
+  ];
+  const toEn = v => {
+    const [, mark = '', body] = v.match(/^([✓✗●] )?([\s\S]*)$/);
+    const key = body.trim();
+    if (EN.has(key)) return mark + body.replace(key, () => EN.get(key));
+    const r = RX.find(([re]) => re.test(key));
+    if (r) return mark + body.replace(key, () => key.replace(r[0], r[1]));
+    const p = PRE.find(([th]) => v.startsWith(th));
+    return p ? p[1] + v.slice(p[0].length) : v;
+  };
+  function node(n) {
+    if (n.parentElement?.closest('script,style,[translate="no"],#p-name,#p-email,#v-email')) return;
+    const m = done.get(n);
+    if (lang === 'en') {
+      const out = toEn(n.nodeValue);
+      if (out !== n.nodeValue) { done.set(n, { th: n.nodeValue, en: out }); n.nodeValue = out; }
+    } else if (m && m.en === n.nodeValue) n.nodeValue = m.th;
+  }
+  const NAMES = ['placeholder', 'aria-label', 'alt'], seen = new WeakMap();
+  function attr(el) {
+    if (el.closest('[translate="no"]')) return;
+    const memo = seen.get(el) || {};
+    NAMES.forEach(a => {
+      const now = el.getAttribute(a);
+      if (now === null) return;
+      if (!memo[a] || memo[a].shown !== now) memo[a] = { th: now };
+      memo[a].shown = lang === 'en' ? toEn(memo[a].th) : memo[a].th;
+      if (memo[a].shown !== now) el.setAttribute(a, memo[a].shown);
+    });
+    seen.set(el, memo);
+  }
+  function walk(root) {
+    if (root.nodeType === 3) return node(root);
+    if (root.nodeType === 1) [root, ...root.querySelectorAll('[placeholder],[aria-label],[alt]')].forEach(attr);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) node(w.currentNode);
+  }
+  function apply() {
+    document.documentElement.lang = lang;
+    document.querySelector('#lang span').textContent = lang === 'th' ? 'EN' : 'ไทย';
+    walk(document.body);
+  }
+  new MutationObserver(list => list.forEach(r =>
+    r.type === 'characterData' ? node(r.target) : r.addedNodes.forEach(walk)
+  )).observe(document.body, { subtree: true, childList: true, characterData: true });
+  document.getElementById('lang').onclick = () => {
+    lang = lang === 'th' ? 'en' : 'th';
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+    apply();
+    dispatchEvent(new Event('langchange'));
+  };
+  apply();
+})();
+</script>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const [signupBtn, loginBtn] = document.querySelectorAll('.btn');
+const signinBtn = document.querySelector('.signin');
+let mode = 'login', fb, auth, db;
+
+// ===== กฎตรวจสอบ =====
+const BAD_WORDS = ['fuck','shit','bitch','asshole','dick','cock','pussy','cunt','porn','sex','penis','vagina',
+  'whore','slut','nigger','nigga','rape','kuy','kuay','yed','hia','sus','ควย'];
+const LEET = { 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 9: 'g' };
+const squash = t => t.replace(/(.)\1+/g, '$1');
+function isRude(name) {
+  const n = name.toLowerCase();
+  const forms = [n, n.replace(/[^a-z]/g, ''), n.replace(/[134579]/g, d => LEET[d])];
+  return BAD_WORDS.some(w => forms.some(f =>
+    f.includes(w) || (squash(w).length === w.length && squash(f).includes(w))));
+}
+const userRules = v => [
+  [/^[A-Za-z1-9]+$/.test(v), 'ใช้ได้แค่ A-Z และตัวเลข 1-9'],
+  [v.length >= 3 && v.length <= 20, 'ยาว 3-20 ตัวอักษร'],
+  [!isRude(v), 'ไม่มีคำไม่สุภาพ']
+];
+const SPECIAL = '!@#$%^&*()_+\\-=\\[\\]{}|;:,.?/~';
+const passRules = v => [
+  [/[A-Z]/.test(v) && /[a-z]/.test(v), 'A-Z และ a-z'],
+  [/[1-9]/.test(v), 'ตัวเลข 1-9'],
+  [v.length >= 7 && v.length <= 20, 'รหัสผ่านต้องมี 7-20 ตัวอักษร'],
+  [new RegExp('^[A-Za-z0-9' + SPECIAL + ']+$').test(v), 'ภาษาอังกฤษเท่านั้น ไม่เว้นวรรค'],
+  [new RegExp('[' + SPECIAL + ']').test(v), '! @ # $ % ^ & * ( ) _ + - = [ ] { } | ; : , . ? / ~ (มีหรือไม่มีก็ได้)', true]
+];
+const gmailOk = v => /^[a-z0-9](\.?[a-z0-9]){5,29}@gmail\.com$/i.test(v);
+const passAll = (rules, v) => rules(v).every(([ok, , optional]) => ok || optional);
+
+function draw(id, items) {
+  const box = $(id);
+  box.classList.toggle('open', items.length > 0);
+  if (!items.length) return; // คงข้อความไว้ให้ค่อย ๆ จางหาย
+  items.forEach(([ok, text, optional], i) => {
+    const li = box.children[i] || box.appendChild(document.createElement('li'));
+    li.className = ok ? 'good' : optional ? 'opt' : 'bad';
+    li.textContent = (ok ? '✓ ' : optional ? '● ' : '✗ ') + text;
+  });
+}
+function check() {
+  if (mode !== 'signup') return ['user-tip','pass-tip','confirm-tip','email-tip'].forEach(id => draw(id, []));
+  const name = $('username').value, pass = $('password').value, again = $('confirm').value;
+  const email = $('email').value.trim();
+  draw('user-tip', name ? userRules(name) : []);
+  draw('pass-tip', pass ? passRules(pass) : []);
+  draw('confirm-tip', again ? [[pass === again, pass === again ? 'รหัสผ่านตรงกัน' : 'รหัสผ่านไม่ตรงกัน']] : []);
+  draw('email-tip', /@gmail\.com$/i.test(email)
+    ? [[gmailOk(email), gmailOk(email) ? 'รูปแบบอีเมลถูกต้อง' : 'รูปแบบอีเมลไม่ถูกต้อง']] : []);
+}
+$('form').addEventListener('input', check);
+
+function openForm(m) {
+  mode = m;
+  $('title').textContent = m === 'signup' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+  $('msg').textContent = '';
+  $('form').classList.add('no-anim'); // จัดฟอร์มให้เสร็จก่อน ไม่ให้กล่องเตือนหุบให้เห็น
+  $('form').reset();
+  // โชว์และบังคับกรอกเฉพาะช่องของฟอร์มนั้น
+  document.querySelectorAll('.su, .li').forEach(el => {
+    const on = el.classList.contains(m === 'signup' ? 'su' : 'li');
+    el.style.display = on ? '' : 'none';
+    (el.matches('input') ? el : el.querySelector('input')).required = on;
+  });
+  check();
+  $('forgot-row').style.display = m === 'login' ? '' : 'none';
+  $('su-links').hidden = m !== 'signup';
+  $('li-links').hidden = m !== 'login';
+  $('agree').required = m === 'signup';
+  $('form').style.animation = '';
+  showModal('modal');
+  requestAnimationFrame(() => requestAnimationFrame(() => $('form').classList.remove('no-anim')));
+  $('menu').classList.remove('open');
+}
+function showUser(user) {
+  const ok = !!user && user.emailVerified;
+  dispatchEvent(new Event('accountchange')); // ยืนยันแล้วเท่านั้นจึงนับว่าเข้าระบบ
+  signupBtn.style.display = loginBtn.style.display = ok ? 'none' : '';
+  loginBtn.lastChild.textContent = ok ? 'ออกจากระบบ' : 'เข้าสู่ระบบ';
+  signinBtn.textContent = ok ? 'ออกจากระบบ' : 'เข้าสู่ระบบ';
+  $('who').textContent = ok ? (user.displayName ? 'สวัสดี ' + user.displayName : 'สวัสดี') : '';
+  gate(user);
+  $('dock').hidden = false;
+  $('dock').classList.toggle('guest', !ok);
+  watchTx(ok ? user : null);
+  loadGuestOrders(ok ? user : null);
+  $('guest-box').hidden = ok;
+  document.querySelector('.pcard').hidden = !ok;
+  markDock(document.querySelector('.page.show').id);
+  if (ok && location.hash === '#shop') { openPage('shop'); history.replaceState(null, '', location.pathname); }
+  if (!ok) editMode(false);
+  loadPhoto(ok ? user : null);
+  loadCart(ok ? user : null);
+  document.body.classList.add('has-dock');
+  $('p-name').textContent = ok ? user.displayName || '-' : '-';
+  $('p-email').textContent = ok ? user.email : '-';
+  if (!ok && document.querySelector('.page.show').matches('#cart, #orders, #wallet, #topup, #alerts')) openPage('home');
+}
+
+// ===== รูปโปรไฟล์ =====
+const avatarRef = () => fb.doc(db, 'avatars', auth.currentUser.uid);
+function setPhoto(src) {
+  if (src) $('p-img').src = src; else $('p-img').removeAttribute('src');
+  $('p-img').hidden = !src;
+  $('p-img').nextElementSibling.style.display = src ? 'none' : '';
+  $('e-del').hidden = !src;
+}
+async function loadPhoto(user) {
+  setPhoto('');
+  if (!user) return;
+  try {
+    const snap = await fb.getDoc(fb.doc(db, 'avatars', user.uid));
+    if (auth.currentUser?.uid === user.uid) setPhoto(snap.exists() ? snap.data().photo : '');
+  } catch (err) {} // ยังไม่ได้ตั้ง Rules ของ avatars
+}
+// ตัดเป็นสี่เหลี่ยมจัตุรัสและย่อรูปก่อนบันทึก
+function square(source, w, h, mirror) {
+  const side = Math.min(w, h), c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  if (mirror) { ctx.translate(256, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(source, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 256, 256);
+  return c.toDataURL('image/jpeg', .82);
+}
+async function shrink(file) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  try {
+    img.src = url;
+    await img.decode();
+    return square(img, img.naturalWidth, img.naturalHeight);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function upload(photo) {
+  await fb.setDoc(avatarRef(), { photo });
+  setPhoto(photo);
+}
+let stream, asking = 0;
+function stopCamera() {
+  asking++; // ยกเลิกคำขอกล้องที่ยังค้างอยู่
+  stream?.getTracks().forEach(t => t.stop());
+  stream = null;
+  $('e-video').srcObject = null;
+  $('e-video').hidden = $('e-shot').hidden = true;
+}
+async function startCamera() {
+  stopCamera();
+  const ticket = asking;
+  $('e-msg').textContent = 'กำลังเปิดกล้อง...';
+  try {
+    const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    if (ticket !== asking || $('edit').hidden) return media.getTracks().forEach(t => t.stop());
+    stream = media;
+    $('e-video').srcObject = media;
+    $('e-video').hidden = false;
+    await $('e-video').play();
+    $('e-shot').hidden = false;
+    $('e-msg').textContent = '';
+  } catch (err) {
+    stopCamera();
+    $('e-msg').textContent = 'เปิดกล้องไม่ได้ ให้กดอนุญาตกล้อง หรือลองเปิดเว็บใน Chrome';
+  }
+}
+function closeEdit() { stopCamera(); $('edit').hidden = true; }
+function editMode(on) {
+  $('p-pencil').hidden = $('p-pwedit').hidden = !on;
+  if (!on) $('pwbox').hidden = true, $('pwform').reset();
+  $('p-edit').textContent = on ? 'เสร็จสิ้น' : 'แก้ไขข้อมูล';
+  if (!on) closeEdit();
+}
+async function savePhoto(work, done) {
+  const buttons = [$('e-album'), $('e-camera'), $('e-del')];
+  buttons.forEach(b => b.disabled = true);
+  $('e-msg').textContent = 'กำลังบันทึก...';
+  try {
+    await work();
+    $('e-msg').textContent = done;
+  } catch (err) {
+    $('e-msg').textContent = err.code === 'permission-denied'
+      ? 'บันทึกไม่ได้ ตรวจ Rules ของ Firestore' : 'ไม่สำเร็จ ลองรูปอื่นหรือลองใหม่';
+  }
+  buttons.forEach(b => b.disabled = false);
+}
+$('f-album').onchange = e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (file) savePhoto(async () => upload(await shrink(file)), 'เปลี่ยนรูปแล้ว');
+};
+$('e-album').onclick = () => { stopCamera(); $('e-msg').textContent = ''; $('f-album').click(); };
+$('e-camera').onclick = startCamera;
+$('e-shot').onclick = () => {
+  const v = $('e-video');
+  if (!v.videoWidth) return;
+  const photo = square(v, v.videoWidth, v.videoHeight, true);
+  stopCamera();
+  savePhoto(() => upload(photo), 'เปลี่ยนรูปแล้ว');
+};
+$('e-del').onclick = () => { stopCamera(); savePhoto(async () => { await fb.deleteDoc(avatarRef()); setPhoto(''); }, 'ลบรูปแล้ว'); };
+$('p-edit').onclick = () => editMode($('p-pencil').hidden);
+$('p-pencil').onclick = () => { $('e-msg').textContent = ''; $('edit').hidden = false; };
+$('e-close').onclick = closeEdit;
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCamera(); });
+
+// ===== เปลี่ยนรหัสผ่าน =====
+function resetPw() {
+  $('pwform').reset();
+  draw('pw-tip', []); draw('pw-tip2', []);
+}
+$('p-pwedit').onclick = () => { resetPw(); $('pw-msg').textContent = ''; $('pwbox').hidden = false; };
+$('pw-close').onclick = () => { resetPw(); fadeOut('pwbox'); };
+$('pwform').addEventListener('input', () => {
+  const next = $('pw-new').value, again = $('pw-again').value;
+  draw('pw-tip', next ? passRules(next) : []);
+  draw('pw-tip2', again ? [[next === again, next === again ? 'รหัสผ่านตรงกัน' : 'รหัสผ่านไม่ตรงกัน']] : []);
+});
+$('pwform').onsubmit = async e => {
+  e.preventDefault();
+  const old = $('pw-old').value, next = $('pw-new').value, msg = $('pw-msg');
+  if (!old) return msg.textContent = 'กรุณากรอกข้อมูลให้ครบ';
+  if (!passAll(passRules, next)) return msg.textContent = 'รหัสผ่านใหม่ยังไม่ตรงเงื่อนไข';
+  if (next !== $('pw-again').value) return msg.textContent = 'รหัสผ่านสองช่องไม่ตรงกัน';
+  if (next === old) return msg.textContent = 'รหัสใหม่ต้องไม่ซ้ำรหัสเดิม';
+  $('pw-save').disabled = true;
+  msg.textContent = 'กำลังบันทึก...';
+  try {
+    const user = auth.currentUser;
+    await fb.reauthenticateWithCredential(user, fb.EmailAuthProvider.credential(user.email, old));
+    await fb.updatePassword(user, next);
+    resetPw();
+    msg.textContent = 'เปลี่ยนรหัสผ่านแล้ว';
+    setTimeout(() => fadeOut('pwbox'), 1100);
+  } catch (err) {
+    msg.textContent = ['auth/invalid-credential', 'auth/wrong-password'].includes(err.code) ? 'รหัสผ่านเดิมไม่ถูกต้อง'
+      : err.code === 'auth/too-many-requests' ? 'ลองบ่อยเกินไป กรุณารอสักครู่'
+      : 'เปลี่ยนรหัสไม่สำเร็จ ลองใหม่อีกครั้ง';
+  }
+  $('pw-save').disabled = false;
+};
+
+// ===== รายละเอียดสินค้า + ตะกร้า =====
+let goods = new Map(), picked, cart = {};
+let cartKey = null, buying = false;
+function loadCart(user) { // ตะกร้าแยกตามบัญชี
+  cartKey = user ? 'cart:' + user.uid : null;
+  cart = {};
+  try { if (cartKey) cart = JSON.parse(localStorage.getItem(cartKey)) || {}; } catch (e) {}
+  drawCart();
+}
+// ซื้อสินค้า 1 รายการ: ตัดเงิน ตัดสต็อก และรับรหัสในครั้งเดียว (Rules ตรวจทุกตัวเลข)
+async function buyOne(id, n) {
+  const uid = auth.currentUser.uid;
+  const pRef = fb.doc(db, 'products', id), wRef = fb.doc(db, 'wallets', uid);
+  const [ps, ws] = await Promise.all([fb.getDocFromServer(pRef), fb.getDocFromServer(wRef)]);
+  const p = ps.data();
+  if (!p) throw new Error('ไม่พบสินค้า');
+  if (p.type !== 'digital' || p.v !== 2) throw new Error(p.name + ': ยังไม่เปิดขาย');
+  if (p.stock < n || n > 10) throw new Error(p.name + ': สินค้าไม่พอ (ซื้อได้ครั้งละไม่เกิน 10)');
+  const cost = p.price * n, balance = ws.data()?.balance || 0, from = p.sold || 0;
+  if (balance < cost) throw new Error('ยอดเงินไม่พอ');
+  const oid = fb.doc(fb.collection(db, 'orders')).id;
+  const order = { name: p.name, qty: n, amount: -cost, time: Date.now(), pid: id, from };
+  const commit = withTotal => {
+    const b = fb.writeBatch(db);
+    b.update(pRef, { sold: from + n, stock: p.stock - n, lastOrder: oid });
+    b.update(wRef, { balance: balance - cost, lastOrder: oid });
+    b.set(fb.doc(db, 'wallets', uid, 'tx', oid), order);
+    for (let i = from; i < from + n; i++)
+      b.update(fb.doc(db, 'codes', id, 'items', String(i)), { owner: uid, order: oid });
+    if (withTotal) b.set(fb.doc(db, 'stats', 'sales'), { spent: fb.increment(cost), lastOrder: oid }, { merge: true });
+    return b.commit();
+  };
+  try { await commit(true); }
+  catch (err) { // ยังไม่ได้ตั้ง Rules ของ stats: ให้ซื้อได้ตามปกติ
+    if (err.code !== 'permission-denied') throw err;
+    await commit(false);
+  }
+  return { id: oid, ...order };
+}
+function showModal(id) {
+  const box = $(id); if (!box) return;
+  const open = !box.hidden; // เปิดอยู่แล้ว ไม่ต้องเล่นฉากหลังซ้ำ
+  box.hidden = false;
+  if (calm()) return;
+  if (!open) box.animate([{opacity:0},{opacity:1}], {duration:220,easing:'ease-out'});
+  box.querySelector('.card')?.animate([{opacity:0, transform: open ? 'translateY(8px)' : 'translateY(18px) scale(.97)'},{opacity:1,transform:'none'}],
+    {duration: open ? 240 : 320, easing:'cubic-bezier(.22,1,.36,1)'});
+}
+async function fadeOut(id) {
+  if ($(id).hidden) return;
+  const a = $(id).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: 'ease', fill: 'forwards' });
+  await a.finished;
+  $(id).hidden = true;
+  a.cancel();
+}
+function flyToMenu() { // รูปสินค้าบินเข้าเมนู ☰ (ตะกร้าอยู่ในนั้น)
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const from = $('i-add').getBoundingClientRect(), to = $('menu').getBoundingClientRect();
+  const dot = document.createElement(goods.get(picked).photo ? 'img' : 'i');
+  if (goods.get(picked).photo) { dot.src = goods.get(picked).photo; dot.alt = ''; }
+  dot.className = 'fly';
+  const x = from.left + from.width / 2 - 28, y = from.top - 4;
+  dot.style.left = x + 'px'; dot.style.top = y + 'px';
+  document.body.append(dot);
+  const dx = to.right - 54 - x, dy = to.top - 2 - y;
+  dot.animate([{ transform: 'scale(.4)' }, { transform: `translate(${dx * .3}px,${dy * .6 - 60}px) scale(1.15)`, offset: .45 },
+    { transform: `translate(${dx}px,${dy}px) scale(.2)`, opacity: .4 }], { duration: 850, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => {
+    dot.remove();
+    $('menu').animate([{ scale: 1 }, { scale: 1.2 }, { scale: 1 }], { duration: 400, easing: 'ease-out' });
+  };
+}
+function ask(items, total) { // ป๊อปอัพยืนยันของเว็บเอง
+  $('ask-list').textContent = items.map(i => goods.get(i.id).name + ' × ' + i.qty).join('\n');
+  $('ask-total').textContent = '฿' + total.toLocaleString('th-TH');
+  $('ask').hidden = false;
+  return new Promise(done => {
+    const close = async ok => { await fadeOut('ask'); done(ok); };
+    $('ask-ok').onclick = () => close(true);
+    $('ask-no').onclick = () => close(false);
+  });
+}
+const codeCache = new Map(), opened = new Set();
+const locale = () => document.documentElement.lang === 'en' ? 'en-GB' : 'th-TH';
+let lastDocs = [];
+let done = [];
+function drawOrders(docs) {
+  lastDocs = docs;
+  const orders = docs.map(d => ({ id: d.id, ...d.data() })).filter(t => t.pid).sort((a, b) => b.time - a.time);
+  const el = (tag, cls, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+  $('order-list').replaceChildren(...orders.map(o => orderCard(o)));
+  const viewerEmail = auth?.currentUser?.emailVerified ? auth.currentUser.email.toLowerCase() : '';
+  for (const g of guestOrders.filter(x => viewerEmail && String(x.email || '').toLowerCase() === viewerEmail)) {
+    const c = el('article', 'order', Number(g.robux).toLocaleString('th-TH') + ' Robux · ' + new Date(g.time).toLocaleString('th-TH'));
+    c.style.padding = '16px';
+    $('order-list').append(c);
+  }
+  if (!orders.length && !guestOrders.some(x => viewerEmail && String(x.email || '').toLowerCase() === viewerEmail)) $('order-list').replaceChildren(Object.assign(document.createElement('p'), { textContent: 'ยังไม่มีออเดอร์' }));
+}
+function orderCard(o) {
+    const el = (tag, cls, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+    const box = el('article', 'order'), head = el('button', 'o-head'), body = el('div', 'o-body');
+    const title = el('h3', '', o.name); title.setAttribute('translate', 'no');
+    head.append(title, el('p', '', '✓ ชำระเงินแล้ว · ฿' + Math.abs(o.amount).toLocaleString('th-TH')));
+    const d = new Date(o.time), ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    for (const [label, value] of [
+      ['เลขออเดอร์', 'MB-' + ymd + '-' + o.id.slice(0, 6).toUpperCase()],
+      ['รหัสธุรกรรม', o.id],
+      ['เวลา', d.toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'medium' })],
+      ['จำนวน', o.qty + ' ชิ้น'],
+      ['รายละเอียด', goods.get(o.pid)?.desc || '-']]) {
+      const row = el('div', 'o-row');
+      const val = el('b', '', value);
+      if (label === 'รายละเอียด' && value !== '-') val.setAttribute('translate', 'no');
+      row.append(el('span', '', label), val);
+      body.append(row);
+    }
+    for (let i = 0; i < o.qty; i++) {
+      const row = el('div', 'o-code'), code = el('code', '', '...'), copy = el('button', '', 'คัดลอก');
+      const path = o.pid + '/items/' + (o.from + i);
+      copy.type = 'button';
+      let back;
+      const say = (text, ok) => {
+        copy.textContent = text; copy.classList.toggle('ok', ok);
+        clearTimeout(back);
+        back = setTimeout(() => { copy.textContent = 'คัดลอก'; copy.classList.remove('ok'); }, 1800);
+      };
+      copy.onclick = () => navigator.clipboard.writeText(code.textContent).then(() => say('คัดลอกแล้ว', true), () => say('กดค้างเพื่อคัดลอก', false));
+      const show = text => { code.setAttribute('translate', 'no'); code.textContent = text; };
+      if (codeCache.has(path)) show(codeCache.get(path));
+      else fb.getDoc(fb.doc(db, 'codes', o.pid, 'items', String(o.from + i))).then(s => {
+        show(s.data()?.code || '-');
+        codeCache.set(path, code.textContent);
+      }, () => code.textContent = 'โหลดรหัสไม่ได้');
+      row.append(code, copy);
+      body.append(row);
+    }
+    const roll = el('div', 'o-roll'), inner = el('div', '');
+    inner.append(body); roll.append(inner);
+    head.type = 'button';
+    box.classList.toggle('open', opened.has(o.id));
+    head.setAttribute('aria-expanded', opened.has(o.id));
+    head.onclick = () => {
+      const on = box.classList.toggle('open');
+      head.setAttribute('aria-expanded', on);
+      if (on) opened.add(o.id); else opened.delete(o.id);
+    };
+    box.append(head, roll);
+    return box;
+}
+let doneAt = 0, leaving = false;
+window.robuxDone = (robux, total, made) => {
+  const card = made || document.createElement('article');
+  card.className = 'order';
+  if (!made) card.textContent = robux.toLocaleString('th-TH') + ' Robux · ' + total;
+  done = [null];
+  showDone(card);
+  $('done-go').hidden = !auth?.currentUser?.emailVerified;
+};
+let guestOrders = [];
+async function loadGuestOrders(user) { // ออเดอร์ที่สั่งด้วยอีเมลนี้ก่อนสมัคร (ต้องมี /orders ใน Worker)
+  guestOrders = [];
+  if (!user?.emailVerified) return;
+  try {
+    const res = await fetch('https://qr.wiltxee.workers.dev/orders', { headers: { Authorization: 'Bearer ' + await user.getIdToken() } });
+    const list = res.ok ? await res.json() : [];
+    if (Array.isArray(list) && auth.currentUser?.uid === user.uid) { guestOrders = list; drawOrders(lastDocs || []); }
+  } catch {}
+}
+function showDone(custom) {
+  doneAt = Date.now();
+  $('done-go').hidden = false;
+  const card = custom || orderCard(done[0]);
+  card.classList.add('open');
+  if (!custom) card.querySelector('.o-head').onclick = null;
+  $('done-card').replaceChildren(card);
+  if (done.length > 1) $('done-card').append('และอีก ' + (done.length - 1) + ' รายการ ดูได้ในออเดอร์');
+  $('done').hidden = false;
+  $('done').scrollTop = 0;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 36; i++) { // ประกายรอบเครื่องหมายถูก
+    const dot = document.createElement('i'), a = i / 36 * 6.283, r = 100 + Math.random() * 100;
+    const box = $('done').querySelector('svg').getBoundingClientRect();
+    dot.className = 'spark';
+    dot.style.cssText = 'position:fixed;left:' + (innerWidth / 2 - 3) + 'px;top:' + (box.top + box.height / 2) + 'px';
+    $('done').append(dot);
+    dot.animate([{ transform: 'none', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(0)`, opacity: 0 }],
+      { duration: 1000, delay: 800, fill: 'both', easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => dot.remove();
+  }
+}
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// แตะพื้นที่ว่าง: ปิดหน้านี้แบบค่อยๆ จางลง
+$('done').onclick = async e => {
+  if (leaving || Date.now() - doneAt < 700 || e.target.closest('#done-card, #done-go')) return;
+  if (calm()) return $('done').hidden = true;
+  leaving = true;
+  const opt = { duration: 450, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' };
+  const anims = [$('done').animate([{ opacity: 1 }, { opacity: 0 }], opt),
+    $('done').querySelector('.done-in').animate([{ transform: 'none' }, { transform: 'translateY(70px) scale(.9)' }], opt)];
+  await anims[0].finished;
+  $('done').hidden = true;
+  anims.forEach(a => a.cancel());
+  leaving = false;
+};
+// ดูออเดอร์: แสงม่วงแผ่จากปุ่ม แล้วการ์ดค่อยๆ ลอยขึ้น
+$('done-go').onclick = async () => {
+  if (leaving) return;
+  if (calm()) { $('done').hidden = true; return openPage('orders'); }
+  leaving = true;
+  const r = $('done-go').getBoundingClientRect();
+  const at = ` at ${r.left + r.width / 2}px ${r.top + r.height / 2}px)`;
+  const warp = document.createElement('div');
+  warp.className = 'warp';
+  document.body.append(warp);
+  await warp.animate([{ clipPath: 'circle(0px' + at }, { clipPath: 'circle(150%' + at }],
+    { duration: 600, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).finished;
+  $('done').hidden = true;
+  openPage('orders');
+  const cards = [...$('order-list').children];
+  cards.slice(0, 6).forEach((c, i) => c.animate(
+    [{ opacity: 0, transform: 'translateY(60px) scale(.92)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+    { duration: 650, delay: 150 + i * 100, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  await warp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' }).finished;
+  warp.remove();
+  leaving = false;
+  // เปิดออเดอร์ล่าสุดให้เห็นรหัสเลย
+  const first = cards[0];
+  if (first?.matches('.order') && !first.classList.contains('open')) first.querySelector('.o-head').click();
+};
+async function buy(items, say, bought) {
+  if (buying || !items.length) return false;
+  if (items.some(i => !goods.has(i.id))) return say('ไม่พบสินค้า'), false;
+  const total = items.reduce((a, i) => a + goods.get(i.id).price * i.qty, 0);
+  buying = true;
+  if (!await ask(items, total)) { buying = false; return false; }
+  say('กำลังซื้อ...');
+  try {
+    if (balance < total) throw new Error('ยอดเงินไม่พอ');
+    done = [];
+    for (const i of items) { done.push(await buyOne(i.id, i.qty)); bought?.(i.id); }
+    say('ซื้อสำเร็จ');
+    return true;
+  } catch (err) {
+    say(err.code ? 'ซื้อไม่สำเร็จ ลองใหม่อีกครั้ง' : err.message);
+    return false;
+  } finally { buying = false; }
+}
+function openItem(id) {
+  const p = goods.get(id);
+  picked = id;
+  $('i-img').hidden = !p.photo;
+  if (p.photo) $('i-img').src = p.photo;
+  $('i-name').textContent = p.name;
+  $('i-price').textContent = '฿' + p.price + ' · ' + (p.stock > 0 ? 'เหลือ ' + p.stock : 'สินค้าหมด');
+  $('i-desc').textContent = p.desc || '-';
+  $('i-msg').textContent = '';
+  $('i-add').disabled = $('i-buy').disabled = !(p.stock > 0);
+  setQty(1);
+  $('item').hidden = false;
+}
+let qty = 1;
+function setQty(n) {
+  qty = Math.max(1, Math.min(n, goods.get(picked).stock || 1));
+  $('q-num').textContent = qty;
+}
+$('q-plus').onclick = () => setQty(qty + 1);
+$('q-minus').onclick = () => setQty(qty - 1);
+$('i-close').onclick = async () => {
+  const opt = { duration: 420, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' };
+  const anims = [$('item').animate([{ opacity: 1 }, { opacity: 0 }], opt),
+    $('item').querySelector('.card').animate([{ transform: 'none' }, { transform: 'translateY(40px) scale(.94)' }], opt)];
+  await anims[0].finished;
+  $('item').hidden = true;
+  anims.forEach(a => a.cancel());
+};
+$('i-add').onclick = () => {
+  if (!auth?.currentUser?.emailVerified) { $('item').hidden = true; return openForm('signup'); }
+  if ((cart[picked] || 0) + qty > goods.get(picked).stock) return $('i-msg').textContent = 'เกินจำนวนที่มีในสต็อก';
+  cart[picked] = (cart[picked] || 0) + qty;
+  saveCart();
+  $('i-msg').textContent = 'ใส่ตะกร้าแล้ว (' + cart[picked] + ')';
+  $('i-msg').animate([{ opacity: 0, transform: 'translateY(10px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.34,1.5,.64,1)' });
+  flyToMenu();
+};
+$('i-buy').onclick = async () => {
+  if (!auth?.currentUser?.emailVerified) { $('item').hidden = true; return openForm('signup'); }
+  $('i-buy').disabled = true;
+  if (await buy([{ id: picked, qty }], m => $('i-msg').textContent = m)) {
+    $('item').hidden = true;
+    showDone();
+  } else $('i-buy').disabled = false;
+};
+function saveCart() {
+  try { if (cartKey) localStorage.setItem(cartKey, JSON.stringify(cart)); } catch (e) {}
+  drawCart();
+}
+const ICONS = {
+  bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5zM9 10V7a3 3 0 016 0v3"/></svg>',
+  bin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>'
+};
+let cartNote = '';
+const baht = n => '฿' + n.toLocaleString('th-TH');
+const make = (tag, cls = '', text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+const press = (cls, text, onclick) => { const b = make('button', cls, text); b.type = 'button'; b.onclick = onclick; return b; };
+function emptyCart(text, label, onclick) {
+  const box = make('div', 'c-empty');
+  box.innerHTML = ICONS.bag;
+  box.append(make('p', '', text), press('c-main', label, onclick));
+  $('cart-list').replaceChildren(box);
+}
+function cartItem(id, n) {
+  const p = goods.get(id), row = make('div', 'ci'), main = make('div', 'ci-main'), foot = make('div', 'ci-foot'), step = make('div', 'ci-qty');
+  row.dataset.id = id;
+  let pic;
+  if (p.photo) { pic = new Image(); pic.src = p.photo; pic.alt = ''; pic.className = 'ci-pic'; }
+  else { pic = make('div', 'ci-pic', [...p.name][0] || ''); pic.setAttribute('translate', 'no'); }
+  const name = make('div', 'ci-name', p.name), unit = make('div', 'ci-unit', baht(p.price) + ' × ' + n), price = make('span', 'ci-price', baht(p.price * n));
+  [name, unit, price].forEach(e => e.setAttribute('translate', 'no'));
+  const change = d => { cart[id] = n + d; cartNote = ''; saveCart(); };
+  const minus = press('', '−', () => change(-1)), plus = press('', '+', () => change(1));
+  minus.setAttribute('aria-label', 'ลด'); plus.setAttribute('aria-label', 'เพิ่ม');
+  minus.disabled = buying || n <= 1;
+  plus.disabled = buying || n >= Math.min(p.stock, 10);
+  step.append(minus, make('b', '', n), plus);
+  const del = press('ci-del', '', async () => {
+    del.disabled = true;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      await row.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-110%) rotate(-6deg)' }],
+        { duration: 380, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished;
+    delete cart[id]; cartNote = ''; saveCart();
+  });
+  del.innerHTML = ICONS.bin; del.setAttribute('aria-label', 'ลบ'); del.disabled = buying;
+  foot.append(price, step);
+  main.append(name, unit, foot);
+  row.append(pic, main, del);
+  return row;
+}
+let lastTotal = 0;
+function drawCart() {
+  if (!auth?.currentUser?.emailVerified) return emptyCart('เข้าสู่ระบบเพื่อดูตะกร้า', 'เข้าสู่ระบบ', () => openForm('login'));
+  const list = Object.entries(cart).filter(([id]) => goods.has(id));
+  if (!list.length) { cartNote = ''; lastTotal = 0; return emptyCart('ยังไม่มีสินค้าในตะกร้า', 'ไปเลือกซื้อสินค้า', () => openPage('shop')); }
+  const total = list.reduce((a, [id, n]) => a + goods.get(id).price * n, 0);
+  const over = list.some(([id, n]) => n > Math.min(goods.get(id).stock, 10));
+  const sum = make('div', 'c-sum');
+  const line = (label, value, cls = '') => {
+    const row = make('div', 'c-row ' + cls), v = make('b', '', value);
+    v.setAttribute('translate', 'no');
+    row.append(make('span', '', label), v);
+    sum.append(row);
+    return v;
+  };
+  line('จำนวนสินค้า', list.reduce((a, [, n]) => a + n, 0));
+  line('ยอดเงินในกระเป๋า', baht(balance));
+  const big = line('ยอดรวม', baht(total), 'c-total');
+  const go = press('c-main', 'ซื้อทั้งหมด', async () => {
+    go.disabled = true;
+    const items = Object.entries(cart).filter(([id]) => goods.has(id)).map(([id, n]) => ({ id, qty: n }));
+    const owner = cartKey;
+    const say = m => { cartNote = m; if ($('cart-msg')) $('cart-msg').textContent = m; };
+    // ลบออกจากตะกร้าทีละรายการที่ซื้อสำเร็จ
+    const ok = await buy(items, say, id => { if (owner === cartKey) { delete cart[id]; saveCart(); } });
+    if (ok) { cartNote = ''; showDone(); }
+    drawCart();
+  });
+  go.disabled = buying || over || balance < total;
+  if (over) sum.append(make('p', 'c-warn', 'จำนวนเกินสต็อก กรุณาปรับก่อนซื้อ'));
+  if (balance < total) sum.append(make('p', 'c-warn', 'ยอดเงินไม่พอ'));
+  sum.append(go);
+  if (balance < total) sum.append(press('c-main c-soft', 'ไปเติมเงิน', () => openPage('topup')));
+  const msg = make('p', '', cartNote);
+  msg.id = 'cart-msg';
+  $('cart-list').replaceChildren(...list.map(([id, n]) => cartItem(id, n)), sum, msg);
+  if (total !== lastTotal && lastTotal) big.animate([{ scale: 1.18 }, { scale: 1 }], { duration: 450, easing: 'cubic-bezier(.34,1.5,.64,1)' });
+  lastTotal = total;
+}
+// เปิดหน้าตะกร้า: การ์ดลอยขึ้นทีละใบ
+let onCart = false;
+new MutationObserver(() => {
+  const on = $('cart').classList.contains('show');
+  if (on && !onCart && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    [...$('cart-list').children].forEach((c, i) => c.animate(
+      [{ opacity: 0, transform: 'translateY(44px) scale(.94)' }, { opacity: 1, transform: 'none' }],
+      { duration: 600, delay: i * 90, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  onCart = on;
+}).observe($('cart'), { attributes: true, attributeFilter: ['class'] });
+drawCart();
+
+// ===== ยอดใช้จ่ายรวม ตัวเลขวิ่ง =====
+let total = null, shownTotal = 0, frame;
+let shopSpent = 0, qrSpent = 0; // กระเป๋าเงิน + สลิป QR
+function setTotal() { total = shopSpent + qrSpent; runTotal(); }
+async function loadQrSpent() {
+  try {
+    const res = await fetch('https://qr.wiltxee.workers.dev/total');
+    const n = Number((await res.json()).total);
+    if (Number.isFinite(n)) { qrSpent = n; setTotal(); }
+  } catch {}
+}
+addEventListener('qrpaid', e => { qrSpent += e.detail; setTotal(); });
+function runTotal(start = shownTotal) {
+  cancelAnimationFrame(frame);
+  if (total === null) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return $('total-num').textContent = baht(shownTotal = total);
+  const t0 = performance.now();
+  let last = 0;
+  const step = now => {
+    const k = Math.min(1, Math.max(0, (now - t0) / 4000));
+    if (now - last >= 0 || k === 1) { // เปลี่ยนเลขเป็นจังหวะ ตึดๆ
+      last = now;
+      shownTotal = Math.round(start + (total - start) * (1 - (1 - k) ** 4));
+      $('total-num').textContent = baht(shownTotal);
+    }
+    if (k < 1) frame = requestAnimationFrame(step);
+    else $('total-num').animate([{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], { duration: 450, easing: 'ease-out' });
+  };
+  frame = requestAnimationFrame(step);
+}
+let wasHome = true;
+new MutationObserver(() => { // กลับมาหน้าหลักเมื่อไร วิ่งใหม่
+  const on = $('home').classList.contains('show');
+  if (on && !wasHome) runTotal(0);
+  wasHome = on;
+}).observe($('home'), { attributes: true, attributeFilter: ['class'] });
+
+addEventListener('langchange', () => { drawOrders(lastDocs); drawNews(); });
+
+// ===== หมวดหมู่ =====
+let cats = [], cat = '';
+function drawChips() {
+  if (cat && !cats.includes(cat)) cat = '';
+  $('chips').replaceChildren(...['', ...cats].map(name => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = name || 'ทั้งหมด'; b.className = name === cat ? 'on' : '';
+    if (name) b.setAttribute('translate', 'no');
+    b.onclick = () => {
+      cat = name; drawChips();
+      [...$('shop-goods').children].forEach((el, i) => el.hidden = cat !== '' && [...goods.values()][i].cat !== cat);
+    };
+    return b;
+  }));
+}
+// ===== ประกาศ =====
+let news = [], shown, snooze = {};
+const closed = new Set();
+try { snooze = JSON.parse(localStorage.getItem('snooze')) || {}; } catch (e) {}
+const stamp = v => new Date(v).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
+let viewing, closing = false;
+function drawNews() {
+  const now = Date.now();
+  const notes = news.filter(n => n.start <= now).map(n => {
+    const box = document.createElement('button');
+    box.type = 'button'; box.className = 'note';
+    box.onclick = () => { viewing = n.id; drawNews(); };
+    for (const [tag, text] of [['time', stamp(n.start)], ['b', n.title], ['p', n.body]]) {
+      const el = document.createElement(tag); el.textContent = text; box.append(el);
+      if (tag !== 'time') el.setAttribute('translate', 'no');
+    }
+    if (n.photo) { const img = new Image(); img.src = n.photo; img.alt = ''; box.append(img); }
+    return box;
+  });
+  $('news-list').replaceChildren(...(notes.length ? notes : ['ยังไม่มีการแจ้งเตือน']));
+  if (closing) return;
+  shown = news.find(n => n.id === viewing)
+    || news.find(n => n.start <= now && n.end > now && !closed.has(n.id) && !(snooze[n.id] > now));
+  $('pop').hidden = !shown;
+  if (!shown) return;
+  $('pop-type').textContent = shown.type;
+  $('pop-title').textContent = shown.title;
+  $('pop-body').textContent = shown.body;
+  $('pop-img').hidden = !shown.photo;
+  if (shown.photo) $('pop-img').src = shown.photo;
+  $('pop-hour').hidden = !!viewing;
+}
+// ปิดแบบอลังการ: ขยาย หมุน เบลอ แล้วมีประกายกระจาย
+async function leave(done) {
+  if (closing) return;
+  closing = true;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const card = $('pop').querySelector('.card');
+    for (let i = 0; i < 36; i++) {
+      const dot = document.createElement('i'), a = i / 36 * 6.283, r = 140 + Math.random() * 160;
+      dot.className = 'spark';
+      $('pop').append(dot);
+      dot.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(0)`, opacity: 0 }],
+        { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).onfinish = () => dot.remove();
+    }
+    const out = card.animate(
+      [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.08)', opacity: 1, offset: .25 },
+       { transform: 'scale(.05) rotate(25deg) translateY(-600px)', opacity: 0 }],
+      { duration: 750, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' });
+    await out.finished;
+    done(); closing = false; drawNews(); out.cancel();
+  } else { done(); closing = false; drawNews(); }
+}
+$('pop-x').onclick = () => leave(() => { closed.add(shown.id); viewing = null; });
+$('pop-hour').onclick = () => leave(() => {
+  snooze[shown.id] = Date.now() + 3600000;
+  try { localStorage.setItem('snooze', JSON.stringify(snooze)); } catch (e) {}
+});
+
+// ===== หน้ากระเป๋าเงิน (หน้าตาเท่านั้น ยังไม่มีเงินจริง) =====
+let hideBal = false;
+let balance = 0, stopBal;
+function showBal() {
+  const text = '฿' + balance.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+  $('w-bal').textContent = hideBal ? '฿••••' : text;
+  document.querySelector('.sh-big b').textContent = hideBal ? '฿••••' : text;
+}
+$('w-eye').onclick = () => { hideBal = !hideBal; showBal(); };
+const quick = [...document.querySelectorAll('.w-grid button')];
+quick.forEach(b => b.onclick = () => {
+  quick.forEach(x => x.classList.toggle('on', x === b));
+  $('w-amt').value = b.textContent;
+});
+$('w-amt').oninput = () => quick.forEach(x => x.classList.toggle('on', x.textContent === $('w-amt').value));
+$('w-go').onclick = () => $('w-msg').textContent = +$('w-amt').value > 0 ? 'ระบบเติมเงินยังไม่เปิดใช้งาน' : 'กรุณาระบุจำนวนเงิน';
+document.querySelectorAll('.w-acts button').forEach(b => b.onclick = () => {
+  const k = b.dataset.w;
+  if (k === 'top') openPage('topup');
+  else if (k === 'log') $('w-log').scrollIntoView({ behavior: 'smooth' });
+  else $('w-msg').textContent = 'เมนูนี้ยังไม่เปิดใช้งาน';
+});
+
+// ===== Shrink header หน้าเติมเงิน =====
+addEventListener('scroll', () => {
+  if ($('topup').classList.contains('show'))
+    document.querySelector('.sh').style.setProperty('--k', Math.min(1, Math.max(0, (scrollY - $('topup').offsetTop) / 140)));
+}, { passive: true });
+$('sh-back').onclick = () => {
+  openPage('wallet');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('wallet').animate([{ opacity: 0, transform: 'translateX(-40px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)' });
+};
+
+// ===== แถบเมนูล่าง =====
+function markDock(id) {
+  $('dock').classList.toggle('none', !$('dock').querySelector(`[data-page="${id}"]`));
+  const guest = $('dock').classList.contains('guest');
+  [...$('dock').querySelectorAll('button')].filter(b => !guest || !['wallet', 'alerts'].includes(b.dataset.page)).forEach((b, i) => {
+    b.classList.toggle('on', b.dataset.page === id);
+    if (b.dataset.page === id) $('dock').style.setProperty('--i', i);
+  });
+}
+function openPage(id) {
+  if (id !== 'profile') editMode(false);
+  document.querySelector('.page.show').classList.remove('show');
+  $(id).classList.add('show');
+  markDock(id === 'topup' ? 'wallet' : id);
+  scrollTo(0, 0);
+}
+$('dock').querySelectorAll('button').forEach(b => b.onclick = () => openPage(b.dataset.page));
+document.querySelectorAll('.tabs button').forEach(t => t.addEventListener('click', () => { editMode(false); markDock(t.dataset.page); }));
+$('p-out').onclick = () => fb.signOut(auth);
+
+// ===== ด่านยืนยันอีเมล =====
+let timer;
+function gate(user) {
+  const wait = !!user && !user.emailVerified;
+  if (wait) { if ($('verify').hidden) showModal('verify'); } else if (!$('verify').hidden) fadeOut('verify');
+  clearInterval(timer);
+  if (!wait) return $('v-msg').textContent = '';
+  $('v-email').textContent = user.email;
+  $('menu').classList.remove('open');
+  timer = setInterval(checkVerified, 4000);
+}
+async function checkVerified() {
+  const user = auth?.currentUser;
+  if (!user || user.emailVerified) return;
+  try {
+    await user.reload();
+    if (auth.currentUser?.emailVerified) {
+      await auth.currentUser.getIdToken(true); // ให้ Rules เห็นว่ายืนยันแล้ว
+      showUser(auth.currentUser); celebrateAuth();
+    }
+  } catch (err) {} // เน็ตหลุดชั่วคราว รอรอบถัดไป
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVerified(); });
+async function sendMail(user) {
+  try {
+    await fb.sendEmailVerification(user);
+    $('v-msg').textContent = 'ส่งอีเมลยืนยันแล้ว';
+  } catch (err) {
+    $('v-msg').textContent = err.code === 'auth/too-many-requests'
+      ? 'ส่งบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่' : 'ส่งอีเมลไม่สำเร็จ ลองกดส่งอีกครั้ง';
+  }
+}
+$('v-resend').onclick = () => auth?.currentUser && sendMail(auth.currentUser);
+$('v-logout').onclick = () => fb.signOut(auth);
+$('v-change').onclick = async () => { await fadeOut('verify'); $('ce-form').reset(); $('ce-msg').textContent = ''; showModal('chmail'); };
+$('ce-cancel').onclick = async () => { await fadeOut('chmail'); if (auth?.currentUser && !auth.currentUser.emailVerified) showModal('verify'); };
+// เปลี่ยนอีเมลโดยใช้ชื่อผู้ใช้เดิม
+$('ce-form').onsubmit = async e => {
+  e.preventDefault();
+  const user = auth?.currentUser, msg = $('ce-msg');
+  if (!user || user.emailVerified) return;
+  const email = $('ce-email').value.trim(), pass = $('ce-pass').value;
+  const old = user.email, name = user.displayName || '';
+  if (!gmailOk(email)) return msg.textContent = 'ใช้ได้เฉพาะอีเมล @gmail.com';
+  if (email.toLowerCase() === old.toLowerCase()) return msg.textContent = 'กรุณาใส่อีเมลที่ต่างจากเดิม';
+  if (!pass) return msg.textContent = 'กรุณากรอกข้อมูลให้ครบ';
+  const ref = name && fb.doc(db, 'usernames', name.toLowerCase());
+  const register = async mail => {
+    const { user: u } = await fb.createUserWithEmailAndPassword(auth, mail, pass);
+    try {
+      if (ref) await fb.setDoc(ref, { uid: u.uid, email: u.email });
+      await fb.updateProfile(u, { displayName: name });
+    } catch (err) { await fb.deleteUser(u); throw err; }
+    await sendMail(u);
+    showUser(u);
+  };
+  $('ce-save').disabled = true;
+  msg.textContent = 'กำลังบันทึก...';
+  try {
+    await fb.reauthenticateWithCredential(user, fb.EmailAuthProvider.credential(old, pass));
+    if (ref) await fb.deleteDoc(ref);
+    try { await fb.deleteUser(user); }
+    catch (err) { if (ref) await fb.setDoc(ref, { uid: user.uid, email: old }); throw err; }
+    try { await register(email); }
+    catch (err) { await register(old); throw err; } // อีเมลใหม่ใช้ไม่ได้ ให้คืนบัญชีเดิม
+    await fadeOut('chmail');
+  } catch (err) {
+    msg.textContent = err.code === 'auth/invalid-credential' ? 'รหัสผ่านไม่ถูกต้อง'
+      : errors[err.code] || (err.code ? 'ผิดพลาด: ' + err.code : err.message);
+  }
+  $('ce-save').disabled = false;
+};
+// ฟอร์มเด้งออกมาจากปุ่ม
+function popFrom(button) {
+  openForm('signup');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const form = $('form');
+  form.style.animation = 'none';
+  const from = button.getBoundingClientRect(), to = form.getBoundingClientRect();
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+  const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+  form.animate(
+    [{ transform: `translate(${dx}px,${dy}px) scale(.1)`, opacity: 0 },
+     { opacity: 1, offset: .3 },
+     { transform: 'none', opacity: 1 }],
+    { duration: 550, easing: 'cubic-bezier(.34,1.4,.64,1)' });
+}
+signupBtn.onclick = () => popFrom(signupBtn);
+$('go-login').onclick = () => openForm('login');
+$('go-signup').onclick = () => openForm('signup');
+$('go-forgot').onclick = () => { openForm('login'); $('forgot').click(); };
+let stopTx;
+function watchTx(user) { // ประวัติเงินเข้าออก เขียนได้จากฝั่งเซิร์ฟเวอร์เท่านั้น
+  stopTx?.(); stopBal?.();
+  balance = 0; showBal();
+  drawOrders([]);
+  if (!user) { $('done').hidden = true; opened.clear(); }
+  if (user) stopBal = fb.onSnapshot(fb.doc(db, 'wallets', user.uid), d => { balance = d.data()?.balance || 0; showBal(); drawCart(); }, () => {});
+  $('tx-list').innerHTML = '<p>ยังไม่มีรายการ</p>';
+  if (!user) return;
+  stopTx = fb.onSnapshot(fb.collection(db, 'wallets', user.uid, 'tx'), snap => {
+    drawOrders(snap.docs);
+    if (snap.empty) return $('tx-list').innerHTML = '<p>ยังไม่มีรายการ</p>';
+    $('tx-list').replaceChildren(...snap.docs.map(d => d.data()).sort((a, b) => b.time - a.time).map(t => {
+      const row = document.createElement('div'), info = document.createElement('span'), note = document.createElement('small'), money = document.createElement('b');
+      row.className = 'tx ' + (t.amount > 0 ? 'in' : 'out');
+      const label = document.createElement('i');
+      label.textContent = t.name; label.setAttribute('translate', 'no'); label.style.fontStyle = 'normal';
+      info.append(label);
+      note.textContent = t.amount > 0 ? 'เงินเข้า' : 'ซื้อ ' + (t.qty || 1) + ' ชิ้น';
+      money.textContent = (t.amount > 0 ? '+฿' : '-฿') + Math.abs(t.amount);
+      info.append(note);
+      row.append(info, money);
+      return row;
+    }));
+  }, () => {});
+}
+loginBtn.onclick = signinBtn.onclick = () => auth?.currentUser ? fb.signOut(auth) : openForm('login');
+$('close').onclick = () => fadeOut('modal');
+
+const errors = {
+  'auth/too-many-requests': 'ลองบ่อยเกินไป กรุณารอสักครู่',
+  'auth/network-request-failed': 'เชื่อมต่ออินเทอร์เน็ตไม่ได้',
+  'auth/email-already-in-use': 'อีเมลนี้สมัครแล้ว',
+  'auth/invalid-credential': 'ชื่อผู้ใช้/อีเมล หรือรหัสผ่านไม่ถูกต้อง',
+  'auth/operation-not-allowed': 'ยังไม่ได้เปิด Email/Password ใน Firebase',
+  'permission-denied': 'ตรวจ Rules ของ Firestore อีกครั้ง'
+};
+
+function celebrateAuth() {
+  if (calm()) return;
+  const layer = document.createElement('div'); layer.className = 'auth-celebrate';
+  layer.innerHTML = '<div class="auth-orb"><span>✓</span></div><h2>ยินดีต้อนรับ!</h2><p>ยืนยันตัวตนสำเร็จ</p>';
+  document.body.append(layer);
+  for (let i=0;i<54;i++){ const bit=document.createElement('i'); bit.style.setProperty('--a',(i*6.283/54)+'rad'); bit.style.setProperty('--d',(90+Math.random()*150)+'px'); bit.style.setProperty('--h',(i*37%360)+'deg'); layer.append(bit); }
+  setTimeout(()=>{ layer.classList.add('out'); setTimeout(()=>layer.remove(),650); },2100);
+}
+async function signup() {
+  const name = $('username').value.toLowerCase(), pass = $('password').value;
+  const email = $('email').value.trim();
+  if (!passAll(userRules, $('username').value)) throw new Error('ชื่อผู้ใช้ยังไม่ตรงเงื่อนไข');
+  if (!passAll(passRules, pass)) throw new Error('รหัสผ่านยังไม่ตรงเงื่อนไข');
+  if (!gmailOk(email)) throw new Error('ใช้ได้เฉพาะอีเมล @gmail.com');
+  if (pass !== $('confirm').value) throw new Error('รหัสผ่านสองช่องไม่ตรงกัน');
+  if (!$('agree').checked) throw new Error('กรุณายอมรับเงื่อนไขการใช้งาน');
+  const ref = fb.doc(db, 'usernames', name);
+  if ((await fb.getDoc(ref)).exists()) throw new Error('ชื่อผู้ใช้นี้มีคนใช้แล้ว');
+  const { user } = await fb.createUserWithEmailAndPassword(auth, email, pass);
+  try {
+    await fb.setDoc(ref, { uid: user.uid, email: user.email });
+  } catch (err) {
+    await fb.deleteUser(user); // บันทึกชื่อไม่ได้ ให้ยกเลิกบัญชี
+    throw err;
+  }
+  await fb.updateProfile(user, { displayName: name });
+  await sendMail(user); // ส่งลิงก์ยืนยันอีเมล
+  showUser(user);
+}
+async function login() {
+  let id = $('who-in').value.trim();
+  if (!id.includes('@')) {
+    const snap = await fb.getDoc(fb.doc(db, 'usernames', id.toLowerCase()));
+    if (!snap.exists()) throw { code: 'auth/invalid-credential' };
+    id = snap.data().email;
+  }
+  const { user } = await fb.signInWithEmailAndPassword(auth, id, $('password').value);
+  if (!user.emailVerified) await sendMail(user);
+}
+
+// ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมล
+$('forgot').onclick = async () => {
+  if (!db) return $('msg').textContent = 'Firebase ยังโหลดไม่ได้';
+  let id = $('who-in').value.trim();
+  if (!id) return $('msg').textContent = 'กรอกชื่อผู้ใช้หรืออีเมลก่อน แล้วกดอีกครั้ง';
+  const done = 'หากมีบัญชีนี้ ระบบส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว (ดูในสแปมด้วย)';
+  $('forgot').disabled = true;
+  $('msg').textContent = 'กำลังส่ง...';
+  try {
+    if (!id.includes('@')) {
+      const snap = await fb.getDoc(fb.doc(db, 'usernames', id.toLowerCase()));
+      id = snap.exists() ? snap.data().email : '';
+    }
+    if (id) await fb.sendPasswordResetEmail(auth, id);
+    $('msg').textContent = done;
+  } catch (err) {
+    $('msg').textContent = err.code === 'auth/too-many-requests'
+      ? 'ลองบ่อยเกินไป กรุณารอสักครู่' : 'ส่งไม่สำเร็จ ตรวจสอบอีเมลและอินเทอร์เน็ต';
+  }
+  $('forgot').disabled = false;
+};
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const empty = [...$('form').querySelectorAll('input')].find(i => i.required && (i.type === 'checkbox' ? !i.checked : !i.value.trim()));
+  if (empty) return $('msg').textContent = empty.type === 'checkbox' ? 'กรุณายอมรับเงื่อนไขการใช้งาน' : 'กรุณากรอกข้อมูลให้ครบ';
+  if (!db) return $('msg').textContent = 'Firebase ยังโหลดไม่ได้';
+  $('submit').disabled = true;
+  $('msg').textContent = 'กำลังตรวจสอบ...';
+  try {
+    await (mode === 'signup' ? signup() : login());
+    await fadeOut('modal');
+    if (auth?.currentUser?.emailVerified) celebrateAuth();
+  } catch (err) {
+    $('msg').textContent = errors[err.code] || (err.code ? 'ผิดพลาด: ' + err.code : err.message);
+  }
+  $('submit').disabled = false;
+};
+
+try {
+  const url = 'https://www.gstatic.com/firebasejs/12.4.0/firebase-';
+  const [appLib, authLib, dbLib] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(url + n + '.js')));
+  fb = { ...authLib, ...dbLib };
+  const app = appLib.initializeApp({
+    apiKey: "AIzaSyAyDQ26EEq1MVY65jxaQZKV3bEisKAFS_o",
+    authDomain: "user-92166.firebaseapp.com",
+    projectId: "user-92166",
+    appId: "1:358700893430:web:bfa88ea1c9cbab377e18d7"
+  });
+  auth = fb.getAuth(app);
+  window.auth = auth; // ให้สคริปต์ชำระเงินมองเห็นผู้ใช้
+  auth.languageCode = document.documentElement.lang;
+  addEventListener('langchange', () => auth.languageCode = document.documentElement.lang);
+  db = fb.getFirestore(app);
+  fb.onAuthStateChanged(auth, showUser);
+  // สินค้าจากหลังบ้าน อัปเดตอัตโนมัติ
+  fb.onSnapshot(fb.collection(db, 'products'), snap => {
+    goods = new Map(snap.docs.map(d => [d.id, d.data()]));
+    drawChips();
+    for (const box of ['shop-goods']) $(box).replaceChildren(...[...goods].map(([id, p]) => {
+      const card = document.createElement('button');
+      card.type = 'button'; card.className = 'good-card';
+      card.onclick = () => openItem(id);
+      card.hidden = cat !== '' && p.cat !== cat;
+      if (p.photo) { const img = new Image(); img.src = p.photo; img.alt = p.name; card.append(img); }
+      for (const text of [p.name, '฿' + p.price, p.stock > 0 ? 'เหลือ ' + p.stock : 'สินค้าหมด']) {
+        const line = document.createElement('p'); line.textContent = text;
+        if (!card.querySelector('p')) line.setAttribute('translate', 'no');
+        card.append(line);
+      }
+      return card;
+    }));
+    drawCart();
+  }, () => $('shop-goods').textContent = 'โหลดสินค้าไม่ได้');
+  fb.onSnapshot(fb.doc(db, 'stats', 'sales'), d => {
+    shopSpent = Number(d.data()?.spent) || 0;
+    setTotal();
+  }, () => {});
+  loadQrSpent();
+  fb.onSnapshot(fb.doc(db, 'settings', 'roblox'),
+    d => dispatchEvent(new CustomEvent('rate', { detail: Number(d.data()?.rate) || 3.5 })), () => {});
+  fb.onSnapshot(fb.collection(db, 'categories'), snap => { cats = snap.docs.map(d => d.data().name); drawChips(); });
+  fb.onSnapshot(fb.collection(db, 'announcements'), snap => {
+    news = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.start - a.start);
+    drawNews();
+  });
+  setInterval(drawNews, 30000);
+} catch (err) {
+  $('who').textContent = 'โหลด Firebase ไม่ได้: ' + err.message;
+}
+</script>
+<script>
+// ป๊อปอัพประกาศหมุน 3 มิติ เมื่อกดดูย้อนหลัง
+document.getElementById('news-list').addEventListener('click', e => {
+  if (!e.target.closest('.note')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelector('#pop .card').animate([
+    { transform: 'perspective(900px) rotateY(-720deg) rotateX(35deg) scale(.2)', opacity: 0 },
+    { opacity: 1, offset: .25 },
+    { transform: 'perspective(900px) rotateY(0deg) rotateX(0deg) scale(1)', opacity: 1 }
+  ], { duration: 1300, easing: 'cubic-bezier(.22,1,.36,1)' });
+});
+</script>
+<script>
+{
+  const num = document.getElementById('rbx-num');
+  const range = document.getElementById('rbx-range');
+
+  num.contentEditable = 'true';
+  num.inputMode = 'numeric';
+  num.style.outline = 'none';
+  num.style.borderBottom = '2px dashed #b99cff';
+
+  num.onfocus = () => num.textContent = '';
+  num.onkeydown = e => {
+    if (e.key === 'Enter') { e.preventDefault(); num.blur(); }
+  };
+  num.onblur = () => {
+    const text = num.textContent.replace(/\D/g, '');
+    if (text) range.value = Math.min(5000, Number(text));
+    range.dispatchEvent(new Event('input'));
+  };
+}
+</script>
+<style>
+/* ===== กล่องใส่จำนวน Robux ===== */
+.rbx output#rbx-num {
+  width: 250px; max-width: 100%; min-height: 58px; margin: 10px auto; padding: 10px 48px;
+  font-size: 26px; line-height: 36px; font-weight: 500; letter-spacing: 1px; text-align: center;
+  border-radius: 99px; cursor: text; caret-color: #d9ccff; transition: .35s;
+  color: #ffd83d;
+  text-shadow: 0 0 6px #ffd83d, 0 0 16px rgba(255,200,40,.9), 0 0 32px rgba(255,170,0,.7);
+  border: 2px solid transparent !important;
+  background:
+    url("robux.png") no-repeat 10px center / 32px padding-box,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9ccff' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E") no-repeat right 16px center / 20px padding-box,
+    linear-gradient(#383550, #2d2b40) padding-box,
+    linear-gradient(135deg, #ffd75e, #b99cff 50%, #7b55f0) border-box;
+  box-shadow: 0 8px 22px rgba(120,90,210,.35);
+}
+.rbx output#rbx-num:focus { box-shadow: 0 0 24px rgba(185,156,255,.75); transform: scale(1.04); }
+
+/* ===== ค้นไม่พบ: สีแดง ===== */
+.page .rbu .rbu-msg { color: #ff4d5e; font-size: 15px; font-weight: 500; }
+.rbu:has(.rbu-msg:not(:empty)) .rbu-bar { border-color: #ff4d5e; box-shadow: 0 0 20px rgba(255,77,94,.55); }
+
+/* ===== ปุ่มยืนยัน + กล่องชำระเงิน ===== */
+.rbx .pay-ok, :is(.paybox, .payui) button { display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; height: 44px; border-radius: 99px; cursor: pointer; font: 500 15px Prompt, sans-serif; transition: .3s; }
+.rbx .pay-ok { margin-top: 12px; color: #fff; border: 1px solid rgba(255,255,255,.35);
+  background: linear-gradient(135deg, rgba(155,130,235,.8), rgba(215,160,225,.7));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 6px 18px rgba(150,120,230,.35); }
+.rbx .pay-ok:disabled { opacity: .45; cursor: default; }
+.paybox { max-width: 380px; margin: 12px auto 0; padding: 12px 16px 14px; border-radius: 28px;
+  background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.22);
+  box-shadow: 0 8px 22px rgba(120,90,210,.3); animation: in .4s ease; }
+.paybox[hidden] { display: none; }
+.paybox div { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 8px; }
+.paybox small { font-size: 13px; color: #c9c6d8; }
+:is(.paybox, .payui) b { font-size: 22px; font-weight: 500; }
+:is(.paybox, .payui) button { border: 0; color: #5b36c9; background: linear-gradient(180deg, #fff, #ded4f7);
+  box-shadow: 0 0 18px rgba(217,204,255,.45); }
+.rbx .pay-ok:active, :is(.paybox, .payui) button:active { transform: scale(.96); }
+.paybox svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+:is(.page .paybox, .payui) p { margin: 6px 0 0; font-size: 12px; }
+:is(.page .paybox, .payui) p:empty { display: none; }
+#pay-info { text-align: center; padding-top: 10px; }
+#pay-info[hidden], #pay-info [hidden] { display: none; }
+#pay-code { display: block; width: 210px; margin: 0 auto; padding: 10px; border-radius: 18px; background: #fff; color: #35314d; }
+#pay-code img, #pay-code canvas { max-width: 100%; }
+#slip-file { width: 100%; margin-bottom: 8px; color: #c9c6d8; font: 13px Prompt, sans-serif; }
+.page .paybox #pay-bank { font-size: 16px; user-select: all; }
+#pay-pop { width: min(360px, calc(100vw - 24px)); max-height: 90dvh; overflow-y: auto; padding: 18px; border-radius: 28px;
+  color: #f4f2ff; background: linear-gradient(170deg, #4a3a85, #231d42); border: 1px solid rgba(255,255,255,.28);
+  box-shadow: 0 24px 70px rgba(80,50,180,.6); font-family: Prompt, sans-serif; }
+#pay-pop[open] { animation: pay-in .55s cubic-bezier(.2,1.5,.4,1); }
+#pay-pop::backdrop { background: rgba(15,10,35,.65); backdrop-filter: blur(6px); animation: pay-fade .35s; }
+#pay-pop h3 { margin: 0 0 12px; font-size: 19px; font-weight: 500; }
+#pay-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; padding: 0; border-radius: 50%; cursor: pointer; }
+#pay-code { position: relative; overflow: hidden; animation: pay-glow 2s ease-in-out infinite; }
+#pay-code[hidden] { display: none; }
+#pay-code::after { content: ""; position: absolute; left: 8px; right: 8px; top: 8px; height: 3px; border-radius: 3px;
+  background: #9b72ff; box-shadow: 0 0 12px 3px #b99cff; animation: pay-scan 2.2s ease-in-out infinite alternate; }
+.pay-tabs { display: flex; gap: 8px; margin: 10px 0 4px; }
+:is(.paybox, .payui) .pay-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: auto; padding: 8px 4px;
+  border-radius: 18px; font: 500 13px Prompt, sans-serif; cursor: pointer; opacity: .55; transition: .3s; }
+:is(.paybox, .payui) .pay-tabs button[aria-pressed="true"] { opacity: 1; transform: translateY(-3px); outline: 2px solid #b99cff; }
+.pay-tabs i { font-style: normal; font-size: 22px; line-height: 34px; height: 34px; }
+.pay-tabs img { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; }
+#pay-pop label { display: block; margin: 12px 0 4px; font-size: 13px; text-align: left; }
+#pay-email { box-sizing: border-box; width: 100%; height: 42px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,.35);
+  background: #fff; color: #231d42; font: 16px Prompt, sans-serif; }
+#pay-pop #slip-go:disabled { opacity: .45; cursor: default; }
+@keyframes pay-in { from { opacity: 0; transform: translateY(60px) scale(.8); } }
+@keyframes pay-fade { from { opacity: 0; } }
+@keyframes pay-scan { to { top: calc(100% - 11px); } }
+@keyframes pay-glow { 50% { box-shadow: 0 0 26px #b99cff; } }
+@media (prefers-reduced-motion: reduce) { #pay-pop, #pay-pop *, #pay-pop::backdrop, #pay-code::after { animation: none !important; } }
+/* โทนละมุน */
+.paybox { background: rgba(169,159,208,.14); box-shadow: 0 8px 22px rgba(102,95,146,.3); }
+:is(.paybox, .payui) button { color: #4b446f; background: linear-gradient(180deg, #f8f6fd, #d5cfea); box-shadow: 0 4px 14px rgba(147,130,200,.3); }
+#pay-pop { background: linear-gradient(170deg, #4a4566, #2b2937); box-shadow: 0 24px 70px rgba(102,95,146,.5); perspective: 900px; transform-origin: top; }
+#pay-pop h3 { margin-top: 26px; }
+#pay-code::after { background: #c9bfe6; box-shadow: 0 0 10px 2px #a99fd0; }
+#pay-code::before { content: attr(data-mark); position: absolute; inset: 0; display: grid; place-items: center; z-index: 1;
+  font-size: 30px; font-weight: 600; color: #665f92; opacity: .22; transform: rotate(-28deg); pointer-events: none; }
+.pay-box { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 8px; padding: 10px; border-radius: 18px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); user-select: text; }
+:is(.paybox, .payui) .pay-box button { width: auto; height: 30px; padding: 0 18px; font-size: 12px; }
+#pay-pop label.slip-drop { position: relative; text-align: center; margin: 12px 0; padding: 14px; border-radius: 20px; cursor: pointer;
+  border: 2px dashed #a99fd0; background: rgba(169,159,208,.14); }
+.slip-drop input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.slip-drop:focus-within { outline: 2px solid #fff; }
+#slip-name { display: block; margin-top: 6px; color: #d5cfea; overflow-wrap: anywhere; }
+.fly { background: linear-gradient(135deg, #a99fd0, #ead9ec); box-shadow: 0 0 16px rgba(201,191,230,.7); }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ===== ยืนยันจำนวน แล้วแสดงกล่องชำระเงิน =====
+{
+  const $ = id => document.getElementById(id);
+  const price = $('rbx-price'), range = $('rbx-range'), box = $('paybox'), ok = $('pay-ok');
+  let last = '', pending = null; // pending = ออเดอร์ที่ยืนยันแล้ว
+  const robloxUser = () => $('rbu-user').hidden ? '' : $('rbu-user-name').textContent;
+  // รายการสินค้า + ข้อความบนปุ่ม
+  function showSummary() {
+    const rows = [['สินค้า', 'Robux'], ['จำนวน', Number(range.value).toLocaleString('th-TH') + ' Robux'],
+      ['เรท', $('rbx-rate').textContent], ['บัญชี Roblox', robloxUser() || '-'], ['รายละเอียด', 'เติม Robux']];
+    if (pending) rows.push(['เลขออเดอร์', pending.no], ['อีเมล', pending.email]);
+    $('pay-items').replaceChildren(...rows.map(([label, value]) => {
+      const row = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b');
+      a.textContent = label; b.textContent = value;
+      if (label !== 'รายละเอียด') b.setAttribute('translate', 'no');
+      row.append(a, b);
+      return row;
+    }));
+    $('pay-label').textContent = pending ? 'ชำระเงินด้วย QR' : 'ยืนยันออเดอร์';
+    $('pay-qr').querySelector('svg').style.display = pending ? '' : 'none';
+    // ยังไม่ใส่ชื่อ Roblox = กดยืนยันออเดอร์ไม่ได้
+    const noName = !robloxUser();
+    $('pay-qr').disabled = noName;
+    $('pay-note').textContent = noName ? 'กรุณาใส่ชื่อ Roblox แล้วกดค้นหา ก่อนยืนยันออเดอร์' : '';
+  }
+  function resetPay() { pending = null; box.hidden = true; }
+  // เปลี่ยนบัญชี Roblox หลังยืนยัน ต้องยืนยันออเดอร์ใหม่
+  new MutationObserver(() => {
+    if (pending && pending.user !== robloxUser()) pending = null;
+    if (!box.hidden) showSummary();
+  }).observe($('rbu-user'), { attributes: true, childList: true, subtree: true });
+  const check = () => {
+    const now = range.value + price.textContent;
+    if (now === last) return; // จำนวนและราคาไม่เปลี่ยน
+    last = now;
+    resetPay();
+    ok.textContent = 'ยืนยันจำนวนนี้';
+    ok.disabled = price.textContent === '฿0';
+  };
+  new MutationObserver(check).observe(price, { childList: true });
+  check();
+  ok.onclick = () => {
+    $('pay-total').textContent = price.textContent;
+    ok.textContent = 'ยืนยันแล้ว';
+    showSummary();
+    box.hidden = false;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  // ===== ใส่ข้อมูลรับเงินของร้านตรงนี้ =====
+  const SHOP = {
+    promptpay: '082-252-1514',
+    bank: 'K-plus กสิกรไทย',
+    account: '137-1-8864-66',
+    wallet: '082-252-1514', // เบอร์ TrueMoney Wallet (ตรวจให้ถูกต้อง)
+    watermark: 'MyBrand • MyBrand', // ข้อความลายน้ำบน QR แก้ได้ตรงนี้
+    owner: 'วชิรวิทย์ จันสม'
+  };
+  const tlv = (id, v) => id + String(v.length).padStart(2, '0') + v;
+  const crc = t => {
+    let c = 0xFFFF;
+    for (const ch of t) {
+      c ^= ch.charCodeAt(0) << 8;
+      for (let i = 0; i < 8; i++) c = ((c & 0x8000 ? (c << 1) ^ 0x1021 : c << 1)) & 0xFFFF;
+    }
+    return c.toString(16).toUpperCase().padStart(4, '0');
+  };
+  const payload = (phone, amount) => {
+    const t = tlv('00', '01') + tlv('01', '12')
+      + tlv('29', tlv('00', 'A000000677010111') + tlv('01', '0066' + phone.slice(1)))
+      + tlv('53', '764') + tlv('54', amount.toFixed(2)) + tlv('58', 'TH') + '6304';
+    return t + crc(t);
+  };
+  // ===== ออเดอร์ Robux (เก็บในเครื่องลูกค้า) =====
+  let orders = [], current;
+  try { orders = JSON.parse(localStorage.getItem('rbxOrders')) || []; } catch {}
+  const save = () => { try { localStorage.setItem('rbxOrders', JSON.stringify(orders)); } catch {} };
+  const stateOf = o => o.paid ? 'paid' : 'wait';
+  const el = (tag, cls, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+  const list = el('div', ''); list.id = 'rbx-orders';
+  $('order-list').before(list);
+  const opened = new Set();
+  const card = o => {
+    const st = stateOf(o), box = el('article', 'order'), head = el('button', 'o-head'), body = el('div', 'o-body');
+    head.type = 'button';
+    head.append(el('h3', '', o.robux.toLocaleString('th-TH') + ' Robux'),
+      el('p', 'st-' + st, { paid: '✓ ชำระเงินแล้ว', wait: '⏳ กำลังรอจ่ายเงิน' }[st] + ' · ' + o.total));
+    for (const [label, value] of [['เลขออเดอร์', o.no], ['รหัสธุรกรรม', o.tx],
+      ['เวลา', new Date(o.time).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'medium' })],
+      ['จำนวน', o.robux + ' Robux'], ['บัญชี Roblox', o.user || '-'], ['รายละเอียด', 'เติม Robux']]) {
+      const row = el('div', 'o-row'); row.append(el('span', '', label), el('b', '', value)); body.append(row);
+    }
+    if (st === 'wait') {
+      const go = el('button', 'o-pay', 'ชำระเงินต่อ'); go.type = 'button'; go.onclick = () => o.email ? openPay(o) : askEmail(email => { o.email = email; save(); draw(); openPay(o); }); body.append(go);
+    }
+    const roll = el('div', 'o-roll'), inner = el('div', ''); inner.append(body); roll.append(inner);
+    box.classList.toggle('open', opened.has(o.tx));
+    head.onclick = () => box.classList.toggle('open') ? opened.add(o.tx) : opened.delete(o.tx);
+    box.append(head, roll);
+    return box;
+  };
+  const draw = () => {
+    const viewer = window.auth?.currentUser?.emailVerified ? window.auth.currentUser.email.toLowerCase() : '';
+    list.replaceChildren(...(viewer ? orders.filter(o => o.email && o.email.toLowerCase() === viewer) : []).reverse().map(card));
+  };
+  addEventListener('accountchange', draw);
+  const openPay = o => {
+    const phone = SHOP.promptpay.replace(/\D/g, ''), amount = Number(o.total.replace(/[^\d.]/g, ''));
+    const code = $('pay-code');
+    code.replaceChildren();
+    if (window.QRCode) new QRCode(code, { text: payload(phone, amount), width: 190, height: 190 });
+    else code.textContent = 'โหลดตัวสร้าง QR ไม่ได้ ตรวจอินเทอร์เน็ต';
+    code.dataset.mark = SHOP.watermark;
+    $('pay-amount').textContent = o.total;
+    $('num-bank').textContent = SHOP.account + ' ' + SHOP.owner;
+    $('num-wallet').textContent = SHOP.wallet;
+    if (current !== o) { $('slip-file').value = ''; $('slip-msg').textContent = ''; }
+    current = o;
+    $('slip-go').disabled = false;
+    $('slip-name').textContent = $('slip-file').files[0]?.name || 'แตะเพื่อเลือกรูปสลิป';
+    if (!$('pay-pop').open) { document.body.style.overflow = 'hidden'; $('pay-pop').showModal(); }
+  };
+  // ===== ป๊อปอัพอีเมล =====
+  const emailOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('pay-email').value.trim());
+  let onEmail;
+  const askEmail = done => {
+    onEmail = done;
+    $('pay-email').value = window.auth?.currentUser?.email || '';
+    $('mail-msg').textContent = '';
+    $('mail-ok').disabled = !emailOk();
+    $('mail-pop').showModal();
+  };
+  $('pay-email').oninput = () => { $('mail-ok').disabled = !emailOk(); $('mail-msg').textContent = ''; };
+  $('pay-email').onblur = () => { if ($('pay-email').value && !emailOk()) $('mail-msg').textContent = 'กรุณากรอกอีเมลให้ถูกต้อง'; };
+  $('mail-close').onclick = () => $('mail-pop').close();
+  $('mail-form').onsubmit = e => {
+    e.preventDefault();
+    if (!emailOk()) return $('mail-msg').textContent = 'กรุณากรอกอีเมลให้ถูกต้อง';
+    $('mail-pop').close();
+    onEmail($('pay-email').value.trim().toLowerCase());
+  };
+  const newOrder = email => {
+    const user = robloxUser(), robux = Number(range.value), total = $('pay-total').textContent;
+    let o = orders.find(x => stateOf(x) === 'wait' && x.robux === robux && x.total === total && x.user === user && x.email === email);
+    if (!o) {
+      const now = Date.now(), tx = (now.toString(36) + Math.random().toString(36).slice(2, 10)).toUpperCase();
+      const d = new Date(now), ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+      o = { tx, no: 'MB-' + ymd + '-' + tx.slice(-6), time: now, robux, total, user, email };
+      orders.push(o); save(); draw();
+    }
+    return o;
+  };
+  // ปุ่มเดียว: ยังไม่ยืนยัน = ยืนยันออเดอร์ / ยืนยันแล้ว = ชำระเงินด้วย QR
+  $('pay-qr').onclick = () => !robloxUser() ? showSummary() : pending ? openPay(pending)
+    : askEmail(email => { pending = newOrder(email); showSummary(); });
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(SHOP[b.dataset.copy]); b.textContent = '✓ แล้ว'; }
+    catch { b.textContent = 'กดค้างที่เลข'; }
+    setTimeout(() => b.textContent = 'คัดลอก', 1800);
+  });
+  $('slip-file').onchange = () => $('slip-name').textContent = $('slip-file').files[0]?.name || 'แตะเพื่อเลือกรูปสลิป';
+  let closing = false;
+  const rollClose = async () => {
+    const d = $('pay-pop');
+    if (!d.open || closing) return;
+    closing = true; d.classList.add('closing');
+    const a = d.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(24px) scale(.94)' }],
+      { duration: 280, easing: 'ease-in', fill: 'forwards' });
+    await a.finished; if (d.open) d.close(); a.cancel(); d.classList.remove('closing'); closing = false; document.body.style.overflow = '';
+    draw();
+  };
+  $('pay-pop').oncancel = e => { e.preventDefault(); rollClose(); };
+  $('pay-close').onclick = rollClose;
+  $('pay-pop').onclick = e => {
+    const r = $('pay-pop').getBoundingClientRect();
+    if (e.target === $('pay-pop') && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) rollClose();
+  };
+  // ===== ใส่ URL ของ Worker ตรวจสลิปตรงนี้ =====
+  const SLIP_API = 'https://qr.wiltxee.workers.dev';
+  $('slip-go').onclick = async () => {
+    const o = current, file = $('slip-file').files[0], msg = $('slip-msg');
+    const say = (text, color) => { msg.textContent = text; msg.style.color = color || ''; };
+    if (!o || stateOf(o) !== 'wait') return;
+    if (!file) return say('กรุณาเลือกรูปสลิป');
+    if (file.size > 4 * 1024 * 1024) return say('รูปต้องไม่เกิน 4 MB');
+    $('slip-go').disabled = true;
+    say('กำลังตรวจสอบ...');
+    try {
+      const image = await new Promise((done, fail) => {
+        const r = new FileReader();
+        r.onload = () => done(r.result); r.onerror = fail;
+        r.readAsDataURL(file);
+      });
+      const res = await fetch(SLIP_API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image, robux: o.robux, email: o.email, robloxUser: o.user, orderNo: o.no }) });
+      const data = await res.json();
+      if (data.ok) {
+        o.paid = true; save(); draw();
+        dispatchEvent(new CustomEvent('qrpaid', { detail: Number(o.total.replace(/[^\d.]/g, '')) }));
+        if (current === o) { $('pay-pop').close(); document.body.style.overflow = ''; say(''); }
+        if (pending === o) resetPay();
+        if (box.hidden) { ok.textContent = 'ยืนยันจำนวนนี้'; }
+        window.robuxDone?.(o.robux, o.total, card(o));
+      } else if (current === o) say(data.message, '#ff6b7d');
+    } catch { say('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', '#ff6b7d'); }
+    $('slip-go').disabled = false;
+  };
+  draw();
+}
+</script>
+<style>
+/* ปุ่มยืนยันและกล่องยอดชำระ */
+.rbx .pay-ok { max-height: 70px; overflow: hidden; transition: .5s cubic-bezier(.34,1.5,.64,1); }
+.rbx .pay-ok:disabled { max-height: 0; margin-block: 0; padding-block: 0; border: 0; opacity: 0; visibility: hidden; transform: translateY(20px) scale(.6); }
+.paybox { transform-origin: top; transition: opacity .35s, transform .55s cubic-bezier(.34,1.5,.64,1), display .55s allow-discrete; }
+.paybox[hidden] { opacity: 0; transform: translateY(-50px) scale(.5); }
+@starting-style { .paybox { opacity: 0; transform: translateY(-50px) scale(.5); } }
+/* ป๊อปอัพสแกน */
+#pay-pop:not([open]) { display: none !important; }
+#pay-pop { background: radial-gradient(90% 50% at 50% 0, rgba(176,140,255,.55), transparent), linear-gradient(170deg, #3d3270, #1e1a33); }
+#pay-pop.closing::backdrop { animation: pay-out .28s forwards; }
+@keyframes pay-out { to { opacity: 0; } }
+#pay-pop .pay-box { gap: 8px; padding: 14px; border-radius: 22px; color: #f6f3ff;
+  background: radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.22), transparent), linear-gradient(145deg, rgba(138,131,171,.6), rgba(70,62,112,.75));
+  border: 1px solid rgba(217,204,255,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 24px rgba(15,10,35,.35); }
+#pay-pop .pay-box b { font-size: 14px; letter-spacing: 1px; color: #d9ccff; }
+#pay-pop .pay-box span { font-size: 18px; font-weight: 500; letter-spacing: 1px; }
+#pay-code::before { font-size: 20px; opacity: .45; white-space: nowrap; }
+/* รายการสินค้าในกล่องยอดชำระ */
+.paybox #pay-items { display: block; margin-bottom: 10px; padding: 4px 14px; border-radius: 20px; background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.16); }
+.paybox #pay-items div { gap: 12px; padding: 6px 0; font-size: 13px; }
+.paybox #pay-items span { color: #c9c6d8; flex-shrink: 0; }
+.paybox #pay-items b { font-size: 13px; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+/* ป๊อปอัพใส่อีเมล */
+#mail-pop { width: min(360px, calc(100vw - 24px)); padding: 22px 18px 18px; border-radius: 28px; text-align: center; color: #f4f2ff; font-family: Prompt, sans-serif;
+  background: radial-gradient(90% 50% at 50% 0, rgba(176,140,255,.45), transparent), linear-gradient(170deg, #4a4566, #2b2937);
+  border: 1px solid rgba(255,255,255,.28); box-shadow: 0 24px 70px rgba(102,95,146,.5); }
+#mail-pop[open] { animation: pay-in .55s cubic-bezier(.2,1.5,.4,1); }
+#mail-pop::backdrop { background: rgba(15,10,35,.65); backdrop-filter: blur(6px); }
+#mail-pop h3 { margin: 12px 0; font-size: 19px; font-weight: 500; }
+#mail-pop label { display: block; margin-bottom: 6px; font-size: 13px; text-align: left; }
+#mail-msg { min-height: 20px; margin: 6px 0; font-size: 13px; color: #ffc2cc; }
+#mail-close { position: absolute; top: 10px; right: 10px; width: 32px !important; height: 32px !important; padding: 0; }
+#mail-ok:disabled { opacity: .45; cursor: default; }
+/* ออเดอร์ */
+#rbx-orders:not(:empty) + #order-list > p { display: none; }
+.st-wait { color: #ffd76a !important; }
+.o-pay { width: 100%; height: 44px; margin-top: 10px; border: 0; border-radius: 99px; color: #fff; font: 500 16px Prompt, sans-serif; background: linear-gradient(135deg, #6a3df0, #9b6bff); }
+/* ป๊อปอัพการแจ้งเตือน */
+#pop .card { color: #fff; border: 1px solid rgba(200,180,255,.5); background: radial-gradient(100% 55% at 50% 0, rgba(190,150,255,.6), transparent), linear-gradient(170deg, #4b3b8f, #221c3d); box-shadow: 0 20px 60px rgba(110,80,220,.55); }
+#pop .badge { color: #fff; background: rgba(255,255,255,.18); }
+.note { background: linear-gradient(135deg, rgba(140,105,235,.38), rgba(80,90,180,.2)); border: 1px solid rgba(200,180,255,.35); }
+</style>
+</body>
+</html>
+
+<style>
+/* Soft glass refresh: auth dialogs, payment channels and category tabs */
+.modal { z-index: 40; background:rgba(24,22,38,.38); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); }
+#verify { z-index: 42; } #chmail { z-index: 43; background:rgba(24,22,38,.38); }
+#verify .card, #chmail .card, #modal .card { color:#f8f7ff; background:radial-gradient(90% 45% at 50% 0,rgba(255,255,255,.34),transparent 100%),linear-gradient(155deg,rgba(242,240,255,.20),rgba(190,185,225,.10)); border:1px solid rgba(255,255,255,.38); box-shadow:inset 0 1px 0 rgba(255,255,255,.48),0 24px 70px rgba(18,14,42,.35); }
+#verify button, #chmail button, #modal #submit { border:1px solid rgba(255,255,255,.42); background:linear-gradient(135deg,#b9b5d9,#8f8ab8 55%,#77739f); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 7px 18px rgba(76,67,125,.22); transition:transform .25s cubic-bezier(.2,1.4,.4,1),filter .25s,box-shadow .25s; }
+#verify button:active, #chmail button:active, #modal button:active { transform:scale(.96); filter:brightness(1.12); }
+#chmail #ce-cancel { background:rgba(255,255,255,.12); }
+#li-links { text-align:center; color:#eeeafa; font-size:13px; }
+#li-links button, #su-links button { height:auto; padding:3px 6px; color:#fff; background:transparent; border:0; text-decoration:underline; font-size:13px; }
+.chips { gap:10px; padding:7px; background:rgba(226,220,255,.09); border-color:rgba(226,220,255,.22); scroll-behavior:smooth; }
+.chips button { position:relative; isolation:isolate; transition:color .35s,transform .45s cubic-bezier(.22,1,.36,1),background .35s,box-shadow .35s; }
+.chips button.on { color:#4b4568; background:linear-gradient(135deg,#f0edff,#d8d1f2 60%,#c9c2e8); box-shadow:inset 0 1px 0 #fff,0 5px 16px rgba(183,170,230,.25); transform:translateY(-1px); }
+.o-pay { color:#4b4567; background:linear-gradient(135deg,#f0edff,#d9d4ef 55%,#c7c2e4); border:1px solid rgba(255,255,255,.8); box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(100,88,150,.18); transition:transform .25s,filter .25s,box-shadow .25s; }
+.o-pay:active { transform:scale(.975); filter:brightness(1.06); }
+#pay-pop { max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; }
+#pay-pop #pay-info { max-height:none; }
+.auth-celebrate { position:fixed; inset:0; z-index:1000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#fff; text-align:center; background:radial-gradient(circle at 50% 45%,rgba(151,136,211,.48),rgba(27,24,44,.88) 65%); animation:celebrateIn .45s ease both; pointer-events:none; overflow:hidden; }
+.auth-orb { width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#eeeaff,#aaa3d0 55%,#77709f);border:2px solid rgba(255,255,255,.8);box-shadow:0 0 0 14px rgba(220,215,255,.08),0 0 70px rgba(197,184,255,.75);animation:orbPop .85s cubic-bezier(.2,1.7,.4,1) both; }
+.auth-orb span { color:#50496e;font-size:64px;font-weight:500; }
+.auth-celebrate h2 { margin:8px 0 0;font-size:26px;animation:celebrateText .5s .25s both; } .auth-celebrate p { margin:0;color:#e8e4fb;animation:celebrateText .5s .4s both; }
+.auth-celebrate i { position:absolute;left:50%;top:50%;width:8px;height:14px;border-radius:4px;background:hsl(var(--h),75%,82%);box-shadow:0 0 12px currentColor;animation:confetti 1.8s cubic-bezier(.12,.7,.25,1) both; }
+.auth-celebrate.out { animation:celebrateOut .55s ease both; }
+@keyframes celebrateIn { from{opacity:0}to{opacity:1} } @keyframes celebrateOut { to{opacity:0;transform:scale(1.03)} } @keyframes orbPop { from{opacity:0;transform:scale(.1) rotate(-90deg)}70%{transform:scale(1.13) rotate(8deg)}to{opacity:1;transform:scale(1)} } @keyframes celebrateText { from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none} } @keyframes confetti { from{transform:rotate(var(--a)) translateY(0) scale(.2);opacity:0}20%{opacity:1}to{transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(.3);opacity:0} }
+@media (prefers-reduced-motion:reduce) { .auth-celebrate *, .chips button, #verify button, #chmail button { animation:none!important;transition:none!important; } }
+/* ปรับปุ่มยืนยันออเดอร์ให้เล็กลง */
+#mail-pop #mail-ok {
+    width: 135px !important;
+    height: 38px !important;
+    min-height: 38px;
+    margin: 8px auto 0;
+    padding: 0 20px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: .3px;
+    box-shadow: 0 4px 14px rgba(190,175,235,.25);
+    transition: all .25s ease;
+}
+
+/* เอฟเฟกต์ตอนกด */
+#mail-pop #mail-ok:active {
+    transform: scale(.94);
+}
+
+/* ตอนปุ่มยังใช้งานไม่ได้ */
+#mail-pop #mail-ok:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* ===== ความลื่น: ฟอร์มสมัคร / เข้าสู่ระบบ / ยืนยันอีเมล ===== */
+/* เอาเบลอสดออก (ตัวการที่ทำให้กระตุกบนมือถือ) ใช้พื้นทึบขึ้นแทน */
+#modal, #verify, #chmail { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(18,15,34,.68); }
+#modal .card, #verify .card, #chmail .card { animation: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: radial-gradient(90% 45% at 50% 0, rgba(255,255,255,.22), transparent), linear-gradient(155deg, #55507a, #2f2c45); }
+#form.no-anim, #form.no-anim * { transition: none !important; }
+body::before, body::after { will-change: transform; }
+#pay-qr:disabled { opacity: .45; cursor: default; }
+#pay-note { color: #ffc2cc; }
+
+/* ===== หน้าตาสำหรับคอม (จอกว้าง 1024px ขึ้นไป) มือถือไม่เปลี่ยน ===== */
+@media (min-width: 1024px) {
+  /* หน้าแรก: ยอดรวมเป็นแถบยาว แล้วเรียง ค้นหา → จำนวน → ชำระเงิน จากซ้ายไปขวา */
+  #home.show { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; align-items: flex-start; column-gap: 20px; max-width: 1180px; }
+  #home > #who, #home > .hello, #home > .buttons { flex: 0 0 100%; }
+  #home > .total { flex: 0 0 100%; max-width: 1120px; margin-top: 8px; }
+  #home > .rbu, #home > .rbx, #home > .paybox { flex: 0 1 360px; max-width: 360px; margin: 20px 0 0; }
+  /* หน้าอื่น: ใช้พื้นที่กว้างขึ้น */
+  #shop.show { max-width: 1080px; }
+  #shop .goods { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  #orders.show, #cart.show { max-width: 960px; }
+  #rbx-orders, #order-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
+  #order-list > p:only-child { grid-column: 1 / -1; }
+  /* ป๊อปอัพชำระเงิน: 2 คอลัมน์ ไม่ต้องเลื่อน */
+  #pay-pop { width: 720px; padding: 24px; }
+  #pay-info:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-content: start; }
+  #pay-info > h3, #pay-info > .slip-drop, #pay-info > #slip-go, #pay-info > #slip-msg { grid-column: 1 / -1; }
+  #pay-info > #pay-code { grid-column: 1; grid-row: 2 / span 2; align-self: center; justify-self: center; }
+  #pay-info > p:not([id]) { grid-column: 1; grid-row: 4; }
+  #pay-info > .pay-box { grid-column: 2; }
+}
+/* เอฟเฟกต์เมื่อเอาเมาส์ชี้ (เฉพาะอุปกรณ์ที่ใช้เมาส์) */
+@media (min-width: 1024px) and (hover: hover) {
+  .good-card { transition: transform .25s, filter .25s; }
+  .good-card:hover { transform: translateY(-6px); filter: brightness(1.1); }
+  :is(.paybox, .payui) button:not(:disabled):hover, .rbx .pay-ok:not(:disabled):hover, .card button:not(:disabled):hover, .o-pay:hover { filter: brightness(1.08); }
+}
+</style>
